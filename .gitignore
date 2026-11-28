@@ -14,8 +14,9 @@ out/
 !**/src/main/**/out/
 !**/src/test/**/out/
 
-# VS Code
+# VS Code / Eclipse JDT
 .vscode/
+bin/
 
 # OS
 .DS_Store
