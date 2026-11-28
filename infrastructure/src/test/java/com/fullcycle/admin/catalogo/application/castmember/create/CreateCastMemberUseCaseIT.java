@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalogo.application.castmember.create;
 
 import com.fullcycle.admin.catalogo.IntegrationTest;
+import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberGateway;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberType;
 import com.fullcycle.admin.catalogo.domain.exceptions.NotificationException;
@@ -28,8 +29,8 @@ public class CreateCastMemberUseCaseIT {
 
     @Test
     public void givenAValidCommand_whenCallsCreateCastMember_shouldReturnIt() {
-        final var expectedName = "Vin Diesel";
-        final var expectedType = CastMemberType.ACTOR;
+        final var expectedName = Fixture.name();
+        final var expectedType = Fixture.CastMembers.type();
 
         final var aCommand = CreateCastMemberCommand.with(expectedName, expectedType);
 

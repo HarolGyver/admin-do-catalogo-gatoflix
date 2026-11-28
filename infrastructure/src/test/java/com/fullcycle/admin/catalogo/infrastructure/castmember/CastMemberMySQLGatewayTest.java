@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalogo.infrastructure.castmember;
 
 import com.fullcycle.admin.catalogo.MySQLGatewayTest;
+import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMember;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberId;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberType;
@@ -34,8 +35,8 @@ public class CastMemberMySQLGatewayTest {
 
     @Test
     public void givenAValidCastMember_whenCallsCreate_shouldPersistIt() {
-        final var expectedName = "Vin Diesel";
-        final var expectedType = CastMemberType.ACTOR;
+        final var expectedName = Fixture.name();
+        final var expectedType = Fixture.CastMembers.type();
         final var aMember = CastMember.newMember(expectedName, expectedType);
         final var expectedId = aMember.getId();
 
@@ -69,8 +70,8 @@ public class CastMemberMySQLGatewayTest {
                 initialTime
         );
         final var expectedId = aMember.getId();
-        final var expectedName = "Vin Diesel";
-        final var expectedType = CastMemberType.ACTOR;
+        final var expectedName = Fixture.name();
+        final var expectedType = Fixture.CastMembers.type();
 
         castMemberRepository.saveAndFlush(CastMemberJpaEntity.from(aMember));
         Assertions.assertEquals(1, castMemberRepository.count());

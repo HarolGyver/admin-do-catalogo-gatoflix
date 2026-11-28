@@ -1,5 +1,10 @@
+plugins {
+    id 'java-test-fixtures'
+}
+
 group = 'com.fullcycle.admin.catalogo.domain'
 version = '1.0-SNAPSHOT'
 
 dependencies {
+    testFixturesImplementation 'net.datafaker:datafaker:2.5.4'
 }

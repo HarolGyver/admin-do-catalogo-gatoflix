@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalogo.application.castmember.retrieve.get;
 
 import com.fullcycle.admin.catalogo.application.UseCaseTest;
+import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMember;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberGateway;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberId;
@@ -34,8 +35,8 @@ public class GetCastMemberByIdUseCaseTest extends UseCaseTest {
 
     @Test
     public void givenAValidId_whenCallsGetCastMember_shouldReturnIt() {
-        final var expectedName = "Vin Diesel";
-        final var expectedType = CastMemberType.ACTOR;
+        final var expectedName = Fixture.name();
+        final var expectedType = Fixture.CastMembers.type();
         final var aMember = CastMember.newMember(expectedName, expectedType);
         final var expectedId = aMember.getId();
 

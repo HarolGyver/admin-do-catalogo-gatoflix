@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalogo.application.castmember.retrieve.list;
 
 import com.fullcycle.admin.catalogo.application.UseCaseTest;
+import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMember;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberGateway;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberType;
@@ -34,8 +35,8 @@ public class ListCastMembersUseCaseTest extends UseCaseTest {
     @Test
     public void givenAValidQuery_whenCallsListCastMembers_shouldReturnAll() {
         final var members = List.of(
-                CastMember.newMember("Vin Diesel", CastMemberType.ACTOR),
-                CastMember.newMember("Quentin Tarantino", CastMemberType.DIRECTOR)
+                Fixture.CastMembers.wesley(),
+                Fixture.CastMembers.yuri()
         );
 
         final var expectedPage = 0;

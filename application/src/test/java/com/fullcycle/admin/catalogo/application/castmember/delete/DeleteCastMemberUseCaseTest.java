@@ -1,7 +1,7 @@
 package com.fullcycle.admin.catalogo.application.castmember.delete;
 
 import com.fullcycle.admin.catalogo.application.UseCaseTest;
-import com.fullcycle.admin.catalogo.domain.castmember.CastMember;
+import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberGateway;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberId;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberType;
@@ -33,7 +33,7 @@ public class DeleteCastMemberUseCaseTest extends UseCaseTest {
 
     @Test
     public void givenAValidId_whenCallsDeleteCastMember_shouldDeleteIt() {
-        final var aMember = CastMember.newMember("Vin Diesel", CastMemberType.ACTOR);
+        final var aMember = Fixture.CastMembers.random();
         final var expectedId = aMember.getId();
 
         doNothing().when(castMemberGateway).deleteById(any());
@@ -56,7 +56,7 @@ public class DeleteCastMemberUseCaseTest extends UseCaseTest {
 
     @Test
     public void givenAValidId_whenCallsDeleteCastMemberAndGatewayThrowsException_shouldReceiveException() {
-        final var aMember = CastMember.newMember("Vin Diesel", CastMemberType.ACTOR);
+        final var aMember = Fixture.CastMembers.random();
         final var expectedId = aMember.getId();
 
         doThrow(new IllegalStateException("Gateway error"))
