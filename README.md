@@ -81,6 +81,16 @@ admin-do-catalogo-gatoflix/
 | `PUT` | `/api/genres/{id}` | Atualiza um gênero por ID |
 | `DELETE` | `/api/genres/{id}` | Remove um gênero por ID |
 
+### Membros de Elenco (`/api/cast_members`)
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `POST` | `/api/cast_members` | Cria um novo membro de elenco (`ACTOR` ou `DIRECTOR`) |
+| `GET` | `/api/cast_members` | Lista membros de elenco paginados (`search`, `page`, `perPage`, `sort`, `dir`) |
+| `GET` | `/api/cast_members/{id}` | Busca um membro de elenco por ID |
+| `PUT` | `/api/cast_members/{id}` | Atualiza um membro de elenco por ID |
+| `DELETE` | `/api/cast_members/{id}` | Remove um membro de elenco por ID |
+
 ## Executando os Testes
 
 - **Todos os módulos:**
