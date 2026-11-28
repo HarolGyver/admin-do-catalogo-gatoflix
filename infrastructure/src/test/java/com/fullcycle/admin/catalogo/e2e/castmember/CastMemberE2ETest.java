@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalogo.e2e.castmember;
 
 import com.fullcycle.admin.catalogo.E2ETest;
+import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberId;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberType;
 import com.fullcycle.admin.catalogo.e2e.MockDsl;
@@ -65,8 +66,8 @@ public class CastMemberE2ETest implements MockDsl {
         Assertions.assertTrue(MYSQL_CONTAINER.isRunning());
         Assertions.assertEquals(0, castMemberRepository.count());
 
-        final var expectedName = "Vin Diesel";
-        final var expectedType = CastMemberType.ACTOR;
+        final var expectedName = Fixture.name();
+        final var expectedType = Fixture.CastMembers.type();
 
         final var actualMemberId = givenACastMember(expectedName, expectedType);
 
@@ -167,8 +168,8 @@ public class CastMemberE2ETest implements MockDsl {
 
     @Test
     public void asACatalogAdminIShouldBeAbleToGetACastMemberByItsIdentifier() throws Exception {
-        final var expectedName = "Vin Diesel";
-        final var expectedType = CastMemberType.ACTOR;
+        final var expectedName = Fixture.name();
+        final var expectedType = Fixture.CastMembers.type();
 
         final var actualId = givenACastMember(expectedName, expectedType);
         final var actualMember = retrieveACastMember(actualId);
@@ -191,8 +192,8 @@ public class CastMemberE2ETest implements MockDsl {
     public void asACatalogAdminIShouldBeAbleToUpdateACastMemberByItsIdentifier() throws Exception {
         final var actualId = givenACastMember("vin d", CastMemberType.DIRECTOR);
 
-        final var expectedName = "Vin Diesel";
-        final var expectedType = CastMemberType.ACTOR;
+        final var expectedName = Fixture.name();
+        final var expectedType = Fixture.CastMembers.type();
 
         updateACastMember(actualId, expectedName, expectedType)
                 .andExpect(status().isOk());

@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalogo.infrastructure.api;
 
 import com.fullcycle.admin.catalogo.ControllerTest;
+import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.application.castmember.create.CreateCastMemberOutput;
 import com.fullcycle.admin.catalogo.application.castmember.create.CreateCastMemberUseCase;
 import com.fullcycle.admin.catalogo.application.castmember.delete.DeleteCastMemberUseCase;
@@ -73,8 +74,8 @@ public class CastMemberAPITest {
 
     @Test
     public void givenAValidCommand_whenCallsCreateCastMember_shouldReturnItsIdentifier() throws Exception {
-        final var expectedName = "Vin Diesel";
-        final var expectedType = CastMemberType.ACTOR;
+        final var expectedName = Fixture.name();
+        final var expectedType = Fixture.CastMembers.type();
         final var expectedId = CastMemberId.from("123");
 
         final var aCommand = new CreateCastMemberRequest(expectedName, expectedType);
@@ -156,7 +157,7 @@ public class CastMemberAPITest {
 
     @Test
     public void givenAValidId_whenCallsGetById_shouldReturnIt() throws Exception {
-        final var aMember = CastMember.newMember("Vin Diesel", CastMemberType.ACTOR);
+        final var aMember = Fixture.CastMembers.random();
         final var expectedId = aMember.getId().getValue();
 
         when(getCastMemberByIdUseCase.execute(any()))
@@ -198,8 +199,8 @@ public class CastMemberAPITest {
 
     @Test
     public void givenAValidCommand_whenCallsUpdateById_shouldReturnItsIdentifier() throws Exception {
-        final var expectedName = "Vin Diesel";
-        final var expectedType = CastMemberType.ACTOR;
+        final var expectedName = Fixture.name();
+        final var expectedType = Fixture.CastMembers.type();
         final var expectedId = CastMemberId.from("123");
 
         final var aCommand = new UpdateCastMemberRequest(expectedName, expectedType);
