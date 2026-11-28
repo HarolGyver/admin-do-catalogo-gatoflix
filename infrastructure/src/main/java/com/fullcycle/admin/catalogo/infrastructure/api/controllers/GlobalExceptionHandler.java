@@ -32,9 +32,12 @@ public class GlobalExceptionHandler {
         final var invalidFormat = findCause(ex, InvalidFormatException.class);
         if (invalidFormat != null && invalidFormat.getTargetType() != null && invalidFormat.getTargetType().isEnum()) {
             final var fieldName = extractFieldName(invalidFormat);
-            final var acceptedValues = Arrays.stream(invalidFormat.getTargetType().getEnumConstants())
-                    .map(Object::toString)
-                    .collect(Collectors.joining(", "));
+            final var enumConstants = invalidFormat.getTargetType().getEnumConstants();
+            final var acceptedValues = enumConstants == null
+                    ? ""
+                    : Arrays.stream(enumConstants)
+                            .map(String::valueOf)
+                            .collect(Collectors.joining(", "));
             final var errorMessage = fieldName != null
                     ? "'%s' has an invalid value; accepted values: %s".formatted(fieldName, acceptedValues)
                     : "Invalid enum value; accepted values: %s".formatted(acceptedValues);
