@@ -77,10 +77,4 @@ public class GetGenreByIdUseCaseTest extends UseCaseTest {
 
         Assertions.assertEquals(expectedErrorMessage, actualException.getMessage());
     }
-
-    private List<String> asString(final List<CategoryId> ids) {
-        return ids.stream()
-                .map(CategoryId::getValue)
-                .toList();
-    }
 }

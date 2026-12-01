@@ -1,9 +1,9 @@
 package com.fullcycle.admin.catalogo.domain.video;
 
 import com.fullcycle.admin.catalogo.domain.ValueObject;
+import com.fullcycle.admin.catalogo.domain.utils.IdUtils;
 
 import java.util.Objects;
-import java.util.UUID;
 
 public class AudioVideoMedia extends ValueObject {
 
@@ -36,7 +36,7 @@ public class AudioVideoMedia extends ValueObject {
             final String rawLocation
     ) {
         return new AudioVideoMedia(
-                UUID.randomUUID().toString().toLowerCase(),
+                IdUtils.uuid(),
                 checksum,
                 name,
                 rawLocation,

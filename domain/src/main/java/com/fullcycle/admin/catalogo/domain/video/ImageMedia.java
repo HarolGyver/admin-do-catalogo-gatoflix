@@ -1,9 +1,9 @@
 package com.fullcycle.admin.catalogo.domain.video;
 
 import com.fullcycle.admin.catalogo.domain.ValueObject;
+import com.fullcycle.admin.catalogo.domain.utils.IdUtils;
 
 import java.util.Objects;
-import java.util.UUID;
 
 public class ImageMedia extends ValueObject {
 
@@ -26,7 +26,7 @@ public class ImageMedia extends ValueObject {
 
     public static ImageMedia with(final String checksum, final String name, final String location) {
         return new ImageMedia(
-                UUID.randomUUID().toString().toLowerCase(),
+                IdUtils.uuid(),
                 checksum,
                 name,
                 location

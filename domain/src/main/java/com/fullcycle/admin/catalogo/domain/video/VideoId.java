@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalogo.domain.video;
 
 import com.fullcycle.admin.catalogo.domain.Identifier;
+import com.fullcycle.admin.catalogo.domain.utils.IdUtils;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -15,7 +16,7 @@ public class VideoId extends Identifier {
     }
 
     public static VideoId unique() {
-        return VideoId.from(UUID.randomUUID());
+        return VideoId.from(IdUtils.uuid());
     }
 
     public static VideoId from(final String anId) {
@@ -23,7 +24,7 @@ public class VideoId extends Identifier {
     }
 
     public static VideoId from(final UUID anId) {
-        return new VideoId(anId.toString().toLowerCase());
+        return new VideoId(IdUtils.from(anId));
     }
 
     @Override

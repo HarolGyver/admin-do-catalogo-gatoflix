@@ -17,6 +17,7 @@ import java.util.Optional;
 
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,17 +37,23 @@ public class UpdateMediaStatusUseCaseTest extends UseCaseTest {
 
     @Test
     public void givenCommandForVideo_whenIsValid_shouldUpdateStatusAndEncodedLocation() {
+        // given
         final var expectedStatus = MediaStatus.COMPLETED;
         final var expectedFolder = "encoded_media";
         final var expectedFilename = "filename.mp4";
         final var expectedType = VideoMediaType.VIDEO;
         final var expectedMedia = Fixture.Videos.audioVideo(expectedType);
 
-        final var aVideo = Fixture.Videos.systemDesign().updateVideoMedia(expectedMedia);
+        final var aVideo = Fixture.Videos.systemDesign()
+                .updateVideoMedia(expectedMedia);
+
         final var expectedId = aVideo.getId();
 
-        when(videoGateway.findById(any())).thenReturn(Optional.of(aVideo));
-        when(videoGateway.update(any())).thenAnswer(returnsFirstArg());
+        when(videoGateway.findById(any()))
+                .thenReturn(Optional.of(aVideo));
+
+        when(videoGateway.update(any()))
+                .thenAnswer(returnsFirstArg());
 
         final var aCmd = UpdateMediaStatusCommand.with(
                 expectedStatus,
@@ -56,65 +63,211 @@ public class UpdateMediaStatusUseCaseTest extends UseCaseTest {
                 expectedFilename
         );
 
+        // when
         this.useCase.execute(aCmd);
 
+        // then
+        verify(videoGateway, times(1)).findById(eq(expectedId));
+
         final var captor = ArgumentCaptor.forClass(Video.class);
-        verify(videoGateway).update(captor.capture());
+
+        verify(videoGateway, times(1)).update(captor.capture());
 
         final var actualVideo = captor.getValue();
-        final var actualMedia = actualVideo.getVideo().orElseThrow();
-        Assertions.assertEquals(expectedMedia.id(), actualMedia.id());
-        Assertions.assertEquals(expectedStatus, actualMedia.status());
-        Assertions.assertEquals(expectedFolder + "/" + expectedFilename, actualMedia.encodedLocation());
+
+        Assertions.assertTrue(actualVideo.getTrailer().isEmpty());
+
+        final var actualVideoMedia = actualVideo.getVideo().get();
+
+        Assertions.assertEquals(expectedMedia.id(), actualVideoMedia.id());
+        Assertions.assertEquals(expectedMedia.rawLocation(), actualVideoMedia.rawLocation());
+        Assertions.assertEquals(expectedMedia.checksum(), actualVideoMedia.checksum());
+        Assertions.assertEquals(expectedStatus, actualVideoMedia.status());
+        Assertions.assertEquals(expectedFolder.concat("/").concat(expectedFilename), actualVideoMedia.encodedLocation());
     }
 
     @Test
-    public void givenCommandForTrailer_whenIsValidForProcessing_shouldUpdateStatusToProcessing() {
+    public void givenCommandForVideo_whenIsValidForProcessing_shouldUpdateStatusAndEncodedLocation() {
+        // given
         final var expectedStatus = MediaStatus.PROCESSING;
-        final var expectedType = VideoMediaType.TRAILER;
+        final String expectedFolder = null;
+        final String expectedFilename = null;
+        final var expectedType = VideoMediaType.VIDEO;
         final var expectedMedia = Fixture.Videos.audioVideo(expectedType);
 
-        final var aVideo = Fixture.Videos.systemDesign().updateTrailerMedia(expectedMedia);
+        final var aVideo = Fixture.Videos.systemDesign()
+                .updateVideoMedia(expectedMedia);
+
         final var expectedId = aVideo.getId();
 
-        when(videoGateway.findById(any())).thenReturn(Optional.of(aVideo));
-        when(videoGateway.update(any())).thenAnswer(returnsFirstArg());
+        when(videoGateway.findById(any()))
+                .thenReturn(Optional.of(aVideo));
+
+        when(videoGateway.update(any()))
+                .thenAnswer(returnsFirstArg());
 
         final var aCmd = UpdateMediaStatusCommand.with(
                 expectedStatus,
                 expectedId.getValue(),
                 expectedMedia.id(),
-                null,
-                null
+                expectedFolder,
+                expectedFilename
         );
 
+        // when
         this.useCase.execute(aCmd);
 
-        final var captor = ArgumentCaptor.forClass(Video.class);
-        verify(videoGateway).update(captor.capture());
+        // then
+        verify(videoGateway, times(1)).findById(eq(expectedId));
 
-        final var actualTrailer = captor.getValue().getTrailer().orElseThrow();
-        Assertions.assertEquals(MediaStatus.PROCESSING, actualTrailer.status());
-        Assertions.assertTrue(actualTrailer.encodedLocation().isBlank());
+        final var captor = ArgumentCaptor.forClass(Video.class);
+
+        verify(videoGateway, times(1)).update(captor.capture());
+
+        final var actualVideo = captor.getValue();
+
+        Assertions.assertTrue(actualVideo.getTrailer().isEmpty());
+
+        final var actualVideoMedia = actualVideo.getVideo().get();
+
+        Assertions.assertEquals(expectedMedia.id(), actualVideoMedia.id());
+        Assertions.assertEquals(expectedMedia.rawLocation(), actualVideoMedia.rawLocation());
+        Assertions.assertEquals(expectedMedia.checksum(), actualVideoMedia.checksum());
+        Assertions.assertEquals(expectedStatus, actualVideoMedia.status());
+        Assertions.assertTrue(actualVideoMedia.encodedLocation().isBlank());
     }
 
     @Test
-    public void givenCommandForVideo_whenResourceIdDoesNotMatch_shouldDoNothing() {
-        final var aVideo = Fixture.Videos.systemDesign()
-                .updateVideoMedia(Fixture.Videos.audioVideo(VideoMediaType.VIDEO));
+    public void givenCommandForTrailer_whenIsValid_shouldUpdateStatusAndEncodedLocation() {
+        // given
+        final var expectedStatus = MediaStatus.COMPLETED;
+        final var expectedFolder = "encoded_media";
+        final var expectedFilename = "filename.mp4";
+        final var expectedType = VideoMediaType.TRAILER;
+        final var expectedMedia = Fixture.Videos.audioVideo(expectedType);
 
-        when(videoGateway.findById(any())).thenReturn(Optional.of(aVideo));
+        final var aVideo = Fixture.Videos.systemDesign()
+                .updateTrailerMedia(expectedMedia);
+
+        final var expectedId = aVideo.getId();
+
+        when(videoGateway.findById(any()))
+                .thenReturn(Optional.of(aVideo));
+
+        when(videoGateway.update(any()))
+                .thenAnswer(returnsFirstArg());
 
         final var aCmd = UpdateMediaStatusCommand.with(
-                MediaStatus.COMPLETED,
-                aVideo.getId().getValue(),
-                "random-non-matching-id",
-                "encoded_media",
-                "filename.mp4"
+                expectedStatus,
+                expectedId.getValue(),
+                expectedMedia.id(),
+                expectedFolder,
+                expectedFilename
         );
 
+        // when
         this.useCase.execute(aCmd);
 
+        // then
+        verify(videoGateway, times(1)).findById(eq(expectedId));
+
+        final var captor = ArgumentCaptor.forClass(Video.class);
+
+        verify(videoGateway, times(1)).update(captor.capture());
+
+        final var actualVideo = captor.getValue();
+
+        Assertions.assertTrue(actualVideo.getVideo().isEmpty());
+
+        final var actualVideoMedia = actualVideo.getTrailer().get();
+
+        Assertions.assertEquals(expectedMedia.id(), actualVideoMedia.id());
+        Assertions.assertEquals(expectedMedia.rawLocation(), actualVideoMedia.rawLocation());
+        Assertions.assertEquals(expectedMedia.checksum(), actualVideoMedia.checksum());
+        Assertions.assertEquals(expectedStatus, actualVideoMedia.status());
+        Assertions.assertEquals(expectedFolder.concat("/").concat(expectedFilename), actualVideoMedia.encodedLocation());
+    }
+
+    @Test
+    public void givenCommandForTrailer_whenIsValidForProcessing_shouldUpdateStatusAndEncodedLocation() {
+        // given
+        final var expectedStatus = MediaStatus.PROCESSING;
+        final String expectedFolder = null;
+        final String expectedFilename = null;
+        final var expectedType = VideoMediaType.TRAILER;
+        final var expectedMedia = Fixture.Videos.audioVideo(expectedType);
+
+        final var aVideo = Fixture.Videos.systemDesign()
+                .updateTrailerMedia(expectedMedia);
+
+        final var expectedId = aVideo.getId();
+
+        when(videoGateway.findById(any()))
+                .thenReturn(Optional.of(aVideo));
+
+        when(videoGateway.update(any()))
+                .thenAnswer(returnsFirstArg());
+
+        final var aCmd = UpdateMediaStatusCommand.with(
+                expectedStatus,
+                expectedId.getValue(),
+                expectedMedia.id(),
+                expectedFolder,
+                expectedFilename
+        );
+
+        // when
+        this.useCase.execute(aCmd);
+
+        // then
+        verify(videoGateway, times(1)).findById(eq(expectedId));
+
+        final var captor = ArgumentCaptor.forClass(Video.class);
+
+        verify(videoGateway, times(1)).update(captor.capture());
+
+        final var actualVideo = captor.getValue();
+
+        Assertions.assertTrue(actualVideo.getVideo().isEmpty());
+
+        final var actualVideoMedia = actualVideo.getTrailer().get();
+
+        Assertions.assertEquals(expectedMedia.id(), actualVideoMedia.id());
+        Assertions.assertEquals(expectedMedia.rawLocation(), actualVideoMedia.rawLocation());
+        Assertions.assertEquals(expectedMedia.checksum(), actualVideoMedia.checksum());
+        Assertions.assertEquals(expectedStatus, actualVideoMedia.status());
+        Assertions.assertTrue(actualVideoMedia.encodedLocation().isBlank());
+    }
+
+    @Test
+    public void givenCommandForTrailer_whenIsInvalid_shouldDoNothing() {
+        // given
+        final var expectedStatus = MediaStatus.COMPLETED;
+        final var expectedFolder = "encoded_media";
+        final var expectedFilename = "filename.mp4";
+        final var expectedType = VideoMediaType.TRAILER;
+        final var expectedMedia = Fixture.Videos.audioVideo(expectedType);
+
+        final var aVideo = Fixture.Videos.systemDesign()
+                .updateTrailerMedia(expectedMedia);
+
+        final var expectedId = aVideo.getId();
+
+        when(videoGateway.findById(any()))
+                .thenReturn(Optional.of(aVideo));
+
+        final var aCmd = UpdateMediaStatusCommand.with(
+                expectedStatus,
+                expectedId.getValue(),
+                "randomId",
+                expectedFolder,
+                expectedFilename
+        );
+
+        // when
+        this.useCase.execute(aCmd);
+
+        // then
         verify(videoGateway, times(0)).update(any());
     }
 }

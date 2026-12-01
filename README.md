@@ -91,6 +91,18 @@ admin-do-catalogo-gatoflix/
 | `PUT` | `/api/cast_members/{id}` | Atualiza um membro de elenco por ID |
 | `DELETE` | `/api/cast_members/{id}` | Remove um membro de elenco por ID |
 
+### Vídeos (`/api/videos`)
+
+| Método | Rota | Descrição |
+| --- | --- | --- |
+| `POST` | `/api/videos` | Cria um vídeo (JSON parcial ou `multipart/form-data` com mídias) |
+| `GET` | `/api/videos` | Lista vídeos paginados (`search`, `page`, `perPage`, `sort`, `dir`, `cast_members_ids`, `categories_ids`, `genres_ids`) |
+| `GET` | `/api/videos/{id}` | Busca um vídeo por ID |
+| `PUT` | `/api/videos/{id}` | Atualiza um vídeo por ID |
+| `DELETE` | `/api/videos/{id}` | Remove um vídeo por ID e limpa suas mídias |
+| `POST` | `/api/videos/{id}/medias/{type}` | Faz upload de mídia (`VIDEO`, `TRAILER`, `BANNER`, `THUMBNAIL`, `THUMBNAIL_HALF`) |
+| `GET` | `/api/videos/{id}/medias/{type}` | Baixa a mídia do vídeo por tipo |
+
 ## Executando os Testes
 
 - **Todos os módulos:**

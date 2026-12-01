@@ -3,6 +3,7 @@ package com.fullcycle.admin.catalogo.application.video.retrieve.get;
 import com.fullcycle.admin.catalogo.application.UseCaseTest;
 import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.domain.exceptions.NotFoundException;
+import com.fullcycle.admin.catalogo.domain.video.Video;
 import com.fullcycle.admin.catalogo.domain.video.VideoGateway;
 import com.fullcycle.admin.catalogo.domain.video.VideoId;
 import com.fullcycle.admin.catalogo.domain.video.VideoMediaType;
@@ -11,9 +12,13 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import java.time.Year;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
+import static com.fullcycle.admin.catalogo.domain.Fixture.Videos.audioVideo;
+import static com.fullcycle.admin.catalogo.domain.Fixture.Videos.image;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -30,48 +35,92 @@ public class GetVideoByIdUseCaseTest extends UseCaseTest {
         return List.of(videoGateway);
     }
 
-    @Test
+     @Test
     public void givenAValidId_whenCallsGetVideo_shouldReturnIt() {
-        final var aVideo = Fixture.video()
-                .updateVideoMedia(Fixture.Videos.audioVideo(VideoMediaType.VIDEO))
-                .updateTrailerMedia(Fixture.Videos.audioVideo(VideoMediaType.TRAILER))
-                .updateBannerMedia(Fixture.Videos.image(VideoMediaType.BANNER))
-                .updateThumbnailMedia(Fixture.Videos.image(VideoMediaType.THUMBNAIL))
-                .updateThumbnailHalfMedia(Fixture.Videos.image(VideoMediaType.THUMBNAIL_HALF));
+        // given
+        final var expectedTitle = Fixture.title();
+        final var expectedDescription = Fixture.Videos.description();
+        final var expectedLaunchYear = Year.of(Fixture.year());
+        final var expectedDuration = Fixture.duration();
+        final var expectedOpened = Fixture.bool();
+        final var expectedPublished = Fixture.bool();
+        final var expectedRating = Fixture.Videos.rating();
+        final var expectedCategories = Set.of(Fixture.Categories.aulas().getId());
+        final var expectedGenres = Set.of(Fixture.Genres.tech().getId());
+        final var expectedMembers = Set.of(
+                Fixture.CastMembers.wesley().getId(),
+                Fixture.CastMembers.gabriel().getId()
+        );
+        final var expectedVideo = audioVideo(VideoMediaType.VIDEO);
+        final var expectedTrailer = audioVideo(VideoMediaType.TRAILER);
+        final var expectedBanner = image(VideoMediaType.BANNER);
+        final var expectedThumb = image(VideoMediaType.THUMBNAIL);
+        final var expectedThumbHalf = image(VideoMediaType.THUMBNAIL_HALF);
 
-        when(videoGateway.findById(any())).thenReturn(Optional.of(aVideo));
+        final var aVideo = Video.newVideo(
+                        expectedTitle,
+                        expectedDescription,
+                        expectedLaunchYear,
+                        expectedDuration,
+                        expectedOpened,
+                        expectedPublished,
+                        expectedRating,
+                        expectedCategories,
+                        expectedGenres,
+                        expectedMembers
+                )
+                .updateVideoMedia(expectedVideo)
+                .updateTrailerMedia(expectedTrailer)
+                .updateBannerMedia(expectedBanner)
+                .updateThumbnailMedia(expectedThumb)
+                .updateThumbnailHalfMedia(expectedThumbHalf);
 
-        final var actualVideo = this.useCase.execute(aVideo.getId().getValue());
+        final var expectedId = aVideo.getId();
 
-        Assertions.assertEquals(aVideo.getId().getValue(), actualVideo.id());
-        Assertions.assertEquals(aVideo.getTitle(), actualVideo.title());
-        Assertions.assertEquals(aVideo.getDescription(), actualVideo.description());
-        Assertions.assertEquals(aVideo.getLaunchedAt().getValue(), actualVideo.launchedAt());
-        Assertions.assertEquals(aVideo.getDuration(), actualVideo.duration());
-        Assertions.assertEquals(aVideo.getOpened(), actualVideo.opened());
-        Assertions.assertEquals(aVideo.getPublished(), actualVideo.published());
-        Assertions.assertEquals(aVideo.getRating(), actualVideo.rating());
-        Assertions.assertEquals(asString(aVideo.getCategories()), actualVideo.categories());
-        Assertions.assertEquals(asString(aVideo.getGenres()), actualVideo.genres());
-        Assertions.assertEquals(asString(aVideo.getCastMembers()), actualVideo.castMembers());
-        Assertions.assertEquals(aVideo.getVideo().orElseThrow(), actualVideo.video());
-        Assertions.assertEquals(aVideo.getTrailer().orElseThrow(), actualVideo.trailer());
-        Assertions.assertEquals(aVideo.getBanner().orElseThrow(), actualVideo.banner());
-        Assertions.assertEquals(aVideo.getThumbnail().orElseThrow(), actualVideo.thumbnail());
-        Assertions.assertEquals(aVideo.getThumbnailHalf().orElseThrow(), actualVideo.thumbnailHalf());
+        when(videoGateway.findById(any()))
+                .thenReturn(Optional.of(Video.with(aVideo)));
+
+        // when
+        final var actualVideo = this.useCase.execute(expectedId.getValue());
+
+        // then
+        Assertions.assertEquals(expectedId.getValue(), actualVideo.id());
+        Assertions.assertEquals(expectedTitle, actualVideo.title());
+        Assertions.assertEquals(expectedDescription, actualVideo.description());
+        Assertions.assertEquals(expectedLaunchYear.getValue(), actualVideo.launchedAt());
+        Assertions.assertEquals(expectedDuration, actualVideo.duration());
+        Assertions.assertEquals(expectedOpened, actualVideo.opened());
+        Assertions.assertEquals(expectedPublished, actualVideo.published());
+        Assertions.assertEquals(expectedRating, actualVideo.rating());
+        Assertions.assertEquals(asString(expectedCategories), actualVideo.categories());
+        Assertions.assertEquals(asString(expectedGenres), actualVideo.genres());
+        Assertions.assertEquals(asString(expectedMembers), actualVideo.castMembers());
+        Assertions.assertEquals(expectedVideo, actualVideo.video());
+        Assertions.assertEquals(expectedTrailer, actualVideo.trailer());
+        Assertions.assertEquals(expectedBanner, actualVideo.banner());
+        Assertions.assertEquals(expectedThumb, actualVideo.thumbnail());
+        Assertions.assertEquals(expectedThumbHalf, actualVideo.thumbnailHalf());
+        Assertions.assertEquals(aVideo.getCreatedAt(), actualVideo.createdAt());
+        Assertions.assertEquals(aVideo.getUpdatedAt(), actualVideo.updatedAt());
     }
 
     @Test
     public void givenInvalidId_whenCallsGetVideo_shouldReturnNotFound() {
+        // given
+        final var expectedErrorMessage = "Video with ID 123 was not found";
+
         final var expectedId = VideoId.from("123");
 
-        when(videoGateway.findById(any())).thenReturn(Optional.empty());
+        when(videoGateway.findById(any()))
+                .thenReturn(Optional.empty());
 
+        // when
         final var actualError = Assertions.assertThrows(
                 NotFoundException.class,
                 () -> this.useCase.execute(expectedId.getValue())
         );
 
-        Assertions.assertEquals("Video with ID 123 was not found", actualError.getMessage());
+        // then
+        Assertions.assertEquals(expectedErrorMessage, actualError.getMessage());
     }
 }

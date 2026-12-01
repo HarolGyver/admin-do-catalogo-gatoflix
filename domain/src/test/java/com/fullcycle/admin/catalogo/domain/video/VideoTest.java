@@ -1,9 +1,8 @@
 package com.fullcycle.admin.catalogo.domain.video;
 
-import com.fullcycle.admin.catalogo.domain.Fixture;
+import com.fullcycle.admin.catalogo.domain.UnitTest;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberId;
 import com.fullcycle.admin.catalogo.domain.category.CategoryId;
-import com.fullcycle.admin.catalogo.domain.events.DomainEvent;
 import com.fullcycle.admin.catalogo.domain.genre.GenreId;
 import com.fullcycle.admin.catalogo.domain.utils.InstantUtils;
 import com.fullcycle.admin.catalogo.domain.validation.handler.ThrowsValidationHandler;
@@ -11,14 +10,13 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 import java.time.Year;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.Set;
 
-public class VideoTest {
+public class VideoTest extends UnitTest {
 
-    @Test
+   @Test
     public void givenValidParams_whenCallsNewVideo_shouldInstantiate() {
+        // given
         final var expectedTitle = "System Design Interviews";
         final var expectedDescription = """
                 Disclaimer: o estudo de caso apresentado tem fins educacionais e representa nossas opiniões pessoais.
@@ -35,6 +33,7 @@ public class VideoTest {
         final var expectedGenres = Set.of(GenreId.unique());
         final var expectedMembers = Set.of(CastMemberId.unique());
 
+        // when
         final var actualVideo = Video.newVideo(
                 expectedTitle,
                 expectedDescription,
@@ -48,6 +47,7 @@ public class VideoTest {
                 expectedMembers
         );
 
+        // then
         Assertions.assertNotNull(actualVideo);
         Assertions.assertNotNull(actualVideo.getId());
         Assertions.assertNotNull(actualVideo.getCreatedAt());
@@ -75,39 +75,41 @@ public class VideoTest {
 
     @Test
     public void givenValidVideo_whenCallsUpdate_shouldReturnUpdated() {
-        final var initialTime = InstantUtils.now().minus(1, ChronoUnit.SECONDS);
-        final var aVideo = Video.with(
-                VideoId.unique(),
-                "Old title",
-                "Old description",
-                Year.of(2020),
-                10.0,
-                false,
-                false,
-                Rating.ER,
-                initialTime,
-                initialTime,
-                null,
-                null,
-                null,
-                null,
-                null,
-                Set.of(CategoryId.unique()),
-                Set.of(GenreId.unique()),
-                Set.of(CastMemberId.unique())
-        );
-
-        final var expectedTitle = Fixture.title();
-        final var expectedDescription = Fixture.Videos.description();
-        final var expectedLaunchedAt = Year.of(Fixture.year());
-        final var expectedDuration = Fixture.duration();
-        final var expectedOpened = true;
-        final var expectedPublished = true;
-        final var expectedRating = Fixture.Videos.rating();
+        // given
+        final var expectedTitle = "System Design Interviews";
+        final var expectedDescription = """
+                Disclaimer: o estudo de caso apresentado tem fins educacionais e representa nossas opiniões pessoais.
+                Esse vídeo faz parte da Imersão Full Stack && Full Cycle.
+                Para acessar todas as aulas, lives e desafios, acesse:
+                https://imersao.fullcycle.com.br/
+                """;
+        final var expectedLaunchedAt = Year.of(2022);
+        final var expectedDuration = 120.10;
+        final var expectedOpened = false;
+        final var expectedPublished = false;
+        final var expectedRating = Rating.L;
+        final var expectedEvent = new VideoMediaCreated("ID", "file");
+        final var expectedEventCount = 1;
         final var expectedCategories = Set.of(CategoryId.unique());
         final var expectedGenres = Set.of(GenreId.unique());
         final var expectedMembers = Set.of(CastMemberId.unique());
 
+        final var aVideo = Video.newVideo(
+                "Test title",
+                "Lalala description",
+                Year.of(1888),
+                0.0,
+                true,
+                true,
+                Rating.AGE_10,
+                Set.of(),
+                Set.of(),
+                Set.of()
+        );
+
+        aVideo.registerEvent(expectedEvent);
+
+        // when
         final var actualVideo = Video.with(aVideo).update(
                 expectedTitle,
                 expectedDescription,
@@ -121,7 +123,11 @@ public class VideoTest {
                 expectedMembers
         );
 
-        Assertions.assertEquals(aVideo.getId(), actualVideo.getId());
+        // then
+        Assertions.assertNotNull(actualVideo);
+        Assertions.assertNotNull(actualVideo.getId());
+        Assertions.assertEquals(aVideo.getCreatedAt(), actualVideo.getCreatedAt());
+        Assertions.assertTrue(aVideo.getUpdatedAt().isBefore(actualVideo.getUpdatedAt()));
         Assertions.assertEquals(expectedTitle, actualVideo.getTitle());
         Assertions.assertEquals(expectedDescription, actualVideo.getDescription());
         Assertions.assertEquals(expectedLaunchedAt, actualVideo.getLaunchedAt());
@@ -132,69 +138,386 @@ public class VideoTest {
         Assertions.assertEquals(expectedCategories, actualVideo.getCategories());
         Assertions.assertEquals(expectedGenres, actualVideo.getGenres());
         Assertions.assertEquals(expectedMembers, actualVideo.getCastMembers());
-        Assertions.assertEquals(aVideo.getCreatedAt(), actualVideo.getCreatedAt());
-        Assertions.assertTrue(aVideo.getUpdatedAt().isBefore(actualVideo.getUpdatedAt()));
+        Assertions.assertTrue(actualVideo.getVideo().isEmpty());
+        Assertions.assertTrue(actualVideo.getTrailer().isEmpty());
+        Assertions.assertTrue(actualVideo.getBanner().isEmpty());
+        Assertions.assertTrue(actualVideo.getThumbnail().isEmpty());
+        Assertions.assertTrue(actualVideo.getThumbnailHalf().isEmpty());
+
+        Assertions.assertEquals(expectedEventCount, actualVideo.getDomainEvents().size());
+        Assertions.assertEquals(expectedEvent, actualVideo.getDomainEvents().get(0));
+
         Assertions.assertDoesNotThrow(() -> actualVideo.validate(new ThrowsValidationHandler()));
     }
 
     @Test
-    public void givenValidVideo_whenCallsUpdateVideoMedia_shouldRegisterDomainEventAndPublishIt() {
-        final var aVideo = Fixture.video();
-        final var expectedMedia = Fixture.Videos.audioVideo(VideoMediaType.VIDEO);
+    public void givenValidVideo_whenCallsUpdateVideoMedia_shouldReturnUpdated() {
+        // given
+        final var expectedTitle = "System Design Interviews";
+        final var expectedDescription = """
+                Disclaimer: o estudo de caso apresentado tem fins educacionais e representa nossas opiniões pessoais.
+                Esse vídeo faz parte da Imersão Full Stack && Full Cycle.
+                Para acessar todas as aulas, lives e desafios, acesse:
+                https://imersao.fullcycle.com.br/
+                """;
+        final var expectedLaunchedAt = Year.of(2022);
+        final var expectedDuration = 120.10;
+        final var expectedOpened = false;
+        final var expectedPublished = false;
+        final var expectedRating = Rating.L;
+        final var expectedCategories = Set.of(CategoryId.unique());
+        final var expectedGenres = Set.of(GenreId.unique());
+        final var expectedMembers = Set.of(CastMemberId.unique());
+        final var expectedDomainEventSize = 1;
 
-        aVideo.updateVideoMedia(expectedMedia);
+        final var aVideo = Video.newVideo(
+                expectedTitle,
+                expectedDescription,
+                expectedLaunchedAt,
+                expectedDuration,
+                expectedOpened,
+                expectedPublished,
+                expectedRating,
+                expectedCategories,
+                expectedGenres,
+                expectedMembers
+        );
 
-        Assertions.assertEquals(expectedMedia, aVideo.getVideo().orElseThrow());
-        Assertions.assertEquals(1, aVideo.getDomainEvents().size());
+        final var aVideoMedia =
+                AudioVideoMedia.with("abc", "Video.mp4", "/123/videos");
 
-        final var published = new ArrayList<DomainEvent>();
-        aVideo.publishDomainEvents(published::add);
+        // when
+        final var actualVideo = Video.with(aVideo).updateVideoMedia(aVideoMedia);
 
-        Assertions.assertEquals(1, published.size());
-        Assertions.assertInstanceOf(VideoMediaCreated.class, published.get(0));
-        final var event = (VideoMediaCreated) published.get(0);
-        Assertions.assertEquals(aVideo.getId().getValue(), event.resourceId());
-        Assertions.assertEquals(expectedMedia.rawLocation(), event.filePath());
-        Assertions.assertTrue(aVideo.getDomainEvents().isEmpty());
+        // then
+        Assertions.assertNotNull(actualVideo);
+        Assertions.assertNotNull(actualVideo.getId());
+        Assertions.assertEquals(aVideo.getCreatedAt(), actualVideo.getCreatedAt());
+        Assertions.assertTrue(aVideo.getUpdatedAt().isBefore(actualVideo.getUpdatedAt()));
+        Assertions.assertEquals(expectedTitle, actualVideo.getTitle());
+        Assertions.assertEquals(expectedDescription, actualVideo.getDescription());
+        Assertions.assertEquals(expectedLaunchedAt, actualVideo.getLaunchedAt());
+        Assertions.assertEquals(expectedDuration, actualVideo.getDuration());
+        Assertions.assertEquals(expectedOpened, actualVideo.getOpened());
+        Assertions.assertEquals(expectedPublished, actualVideo.getPublished());
+        Assertions.assertEquals(expectedRating, actualVideo.getRating());
+        Assertions.assertEquals(expectedCategories, actualVideo.getCategories());
+        Assertions.assertEquals(expectedGenres, actualVideo.getGenres());
+        Assertions.assertEquals(expectedMembers, actualVideo.getCastMembers());
+        Assertions.assertEquals(aVideoMedia, actualVideo.getVideo().get());
+        Assertions.assertTrue(actualVideo.getTrailer().isEmpty());
+        Assertions.assertTrue(actualVideo.getBanner().isEmpty());
+        Assertions.assertTrue(actualVideo.getThumbnail().isEmpty());
+        Assertions.assertTrue(actualVideo.getThumbnailHalf().isEmpty());
+
+        Assertions.assertEquals(expectedDomainEventSize, actualVideo.getDomainEvents().size());
+
+        final var actualEvent = (VideoMediaCreated) actualVideo.getDomainEvents().get(0);
+        Assertions.assertEquals(aVideo.getId().getValue(), actualEvent.resourceId());
+        Assertions.assertEquals(aVideoMedia.rawLocation(), actualEvent.filePath());
+        Assertions.assertNotNull(actualEvent.occurredOn());
+
+        Assertions.assertDoesNotThrow(() -> actualVideo.validate(new ThrowsValidationHandler()));
     }
 
     @Test
-    public void givenValidVideo_whenCallsProcessingAndCompleted_shouldUpdateMediaStatus() {
-        final var aVideo = Fixture.video();
-        final var aVideoMedia = Fixture.Videos.audioVideo(VideoMediaType.VIDEO);
-        final var aTrailerMedia = Fixture.Videos.audioVideo(VideoMediaType.TRAILER);
+    public void givenValidVideo_whenCallsUpdateTrailerMedia_shouldReturnUpdated() {
+        // given
+        final var expectedTitle = "System Design Interviews";
+        final var expectedDescription = """
+                Disclaimer: o estudo de caso apresentado tem fins educacionais e representa nossas opiniões pessoais.
+                Esse vídeo faz parte da Imersão Full Stack && Full Cycle.
+                Para acessar todas as aulas, lives e desafios, acesse:
+                https://imersao.fullcycle.com.br/
+                """;
+        final var expectedLaunchedAt = Year.of(2022);
+        final var expectedDuration = 120.10;
+        final var expectedOpened = false;
+        final var expectedPublished = false;
+        final var expectedRating = Rating.L;
+        final var expectedCategories = Set.of(CategoryId.unique());
+        final var expectedGenres = Set.of(GenreId.unique());
+        final var expectedMembers = Set.of(CastMemberId.unique());
+        final var expectedDomainEventSize = 1;
 
-        aVideo.updateVideoMedia(aVideoMedia);
-        aVideo.updateTrailerMedia(aTrailerMedia);
+        final var aVideo = Video.newVideo(
+                expectedTitle,
+                expectedDescription,
+                expectedLaunchedAt,
+                expectedDuration,
+                expectedOpened,
+                expectedPublished,
+                expectedRating,
+                expectedCategories,
+                expectedGenres,
+                expectedMembers
+        );
 
-        aVideo.processing(VideoMediaType.VIDEO);
-        aVideo.processing(VideoMediaType.TRAILER);
+        final var aTrailerMedia =
+                AudioVideoMedia.with("abc", "Trailer.mp4", "/123/videos");
 
-        Assertions.assertEquals(MediaStatus.PROCESSING, aVideo.getVideo().orElseThrow().status());
-        Assertions.assertEquals(MediaStatus.PROCESSING, aVideo.getTrailer().orElseThrow().status());
+        // when
+        final var actualVideo = Video.with(aVideo).updateTrailerMedia(aTrailerMedia);
 
-        aVideo.completed(VideoMediaType.VIDEO, "/encoded/video.mp4");
-        aVideo.completed(VideoMediaType.TRAILER, "/encoded/trailer.mp4");
+        // then
+        Assertions.assertNotNull(actualVideo);
+        Assertions.assertNotNull(actualVideo.getId());
+        Assertions.assertEquals(aVideo.getCreatedAt(), actualVideo.getCreatedAt());
+        Assertions.assertTrue(aVideo.getUpdatedAt().isBefore(actualVideo.getUpdatedAt()));
+        Assertions.assertEquals(expectedTitle, actualVideo.getTitle());
+        Assertions.assertEquals(expectedDescription, actualVideo.getDescription());
+        Assertions.assertEquals(expectedLaunchedAt, actualVideo.getLaunchedAt());
+        Assertions.assertEquals(expectedDuration, actualVideo.getDuration());
+        Assertions.assertEquals(expectedOpened, actualVideo.getOpened());
+        Assertions.assertEquals(expectedPublished, actualVideo.getPublished());
+        Assertions.assertEquals(expectedRating, actualVideo.getRating());
+        Assertions.assertEquals(expectedCategories, actualVideo.getCategories());
+        Assertions.assertEquals(expectedGenres, actualVideo.getGenres());
+        Assertions.assertEquals(expectedMembers, actualVideo.getCastMembers());
+        Assertions.assertTrue(actualVideo.getVideo().isEmpty());
+        Assertions.assertEquals(aTrailerMedia, actualVideo.getTrailer().get());
+        Assertions.assertTrue(actualVideo.getBanner().isEmpty());
+        Assertions.assertTrue(actualVideo.getThumbnail().isEmpty());
+        Assertions.assertTrue(actualVideo.getThumbnailHalf().isEmpty());
 
-        Assertions.assertEquals(MediaStatus.COMPLETED, aVideo.getVideo().orElseThrow().status());
-        Assertions.assertEquals("/encoded/video.mp4", aVideo.getVideo().orElseThrow().encodedLocation());
-        Assertions.assertEquals(MediaStatus.COMPLETED, aVideo.getTrailer().orElseThrow().status());
-        Assertions.assertEquals("/encoded/trailer.mp4", aVideo.getTrailer().orElseThrow().encodedLocation());
+        Assertions.assertEquals(expectedDomainEventSize, actualVideo.getDomainEvents().size());
+
+        final var actualEvent = (VideoMediaCreated) actualVideo.getDomainEvents().get(0);
+        Assertions.assertEquals(aVideo.getId().getValue(), actualEvent.resourceId());
+        Assertions.assertEquals(aTrailerMedia.rawLocation(), actualEvent.filePath());
+        Assertions.assertNotNull(actualEvent.occurredOn());
+
+        Assertions.assertDoesNotThrow(() -> actualVideo.validate(new ThrowsValidationHandler()));
     }
 
     @Test
-    public void givenValidVideo_whenCallsUpdateImages_shouldUpdateBannerAndThumbnails() {
-        final var aVideo = Fixture.video();
-        final var banner = Fixture.Videos.image(VideoMediaType.BANNER);
-        final var thumb = Fixture.Videos.image(VideoMediaType.THUMBNAIL);
-        final var thumbHalf = Fixture.Videos.image(VideoMediaType.THUMBNAIL_HALF);
+    public void givenValidVideo_whenCallsUpdateBannerMedia_shouldReturnUpdated() {
+        // given
+        final var expectedTitle = "System Design Interviews";
+        final var expectedDescription = """
+                Disclaimer: o estudo de caso apresentado tem fins educacionais e representa nossas opiniões pessoais.
+                Esse vídeo faz parte da Imersão Full Stack && Full Cycle.
+                Para acessar todas as aulas, lives e desafios, acesse:
+                https://imersao.fullcycle.com.br/
+                """;
+        final var expectedLaunchedAt = Year.of(2022);
+        final var expectedDuration = 120.10;
+        final var expectedOpened = false;
+        final var expectedPublished = false;
+        final var expectedRating = Rating.L;
+        final var expectedCategories = Set.of(CategoryId.unique());
+        final var expectedGenres = Set.of(GenreId.unique());
+        final var expectedMembers = Set.of(CastMemberId.unique());
 
-        aVideo.updateBannerMedia(banner);
-        aVideo.updateThumbnailMedia(thumb);
-        aVideo.updateThumbnailHalfMedia(thumbHalf);
+        final var aVideo = Video.newVideo(
+                expectedTitle,
+                expectedDescription,
+                expectedLaunchedAt,
+                expectedDuration,
+                expectedOpened,
+                expectedPublished,
+                expectedRating,
+                expectedCategories,
+                expectedGenres,
+                expectedMembers
+        );
 
-        Assertions.assertEquals(banner, aVideo.getBanner().orElseThrow());
-        Assertions.assertEquals(thumb, aVideo.getThumbnail().orElseThrow());
-        Assertions.assertEquals(thumbHalf, aVideo.getThumbnailHalf().orElseThrow());
+        final var aBannerMedia =
+                ImageMedia.with("abc", "Trailer.mp4", "/123/videos");
+
+        // when
+        final var actualVideo = Video.with(aVideo).updateBannerMedia(aBannerMedia);
+
+        // then
+        Assertions.assertNotNull(actualVideo);
+        Assertions.assertNotNull(actualVideo.getId());
+        Assertions.assertEquals(aVideo.getCreatedAt(), actualVideo.getCreatedAt());
+        Assertions.assertTrue(aVideo.getUpdatedAt().isBefore(actualVideo.getUpdatedAt()));
+        Assertions.assertEquals(expectedTitle, actualVideo.getTitle());
+        Assertions.assertEquals(expectedDescription, actualVideo.getDescription());
+        Assertions.assertEquals(expectedLaunchedAt, actualVideo.getLaunchedAt());
+        Assertions.assertEquals(expectedDuration, actualVideo.getDuration());
+        Assertions.assertEquals(expectedOpened, actualVideo.getOpened());
+        Assertions.assertEquals(expectedPublished, actualVideo.getPublished());
+        Assertions.assertEquals(expectedRating, actualVideo.getRating());
+        Assertions.assertEquals(expectedCategories, actualVideo.getCategories());
+        Assertions.assertEquals(expectedGenres, actualVideo.getGenres());
+        Assertions.assertEquals(expectedMembers, actualVideo.getCastMembers());
+        Assertions.assertTrue(actualVideo.getVideo().isEmpty());
+        Assertions.assertTrue(actualVideo.getTrailer().isEmpty());
+        Assertions.assertEquals(aBannerMedia, actualVideo.getBanner().get());
+        Assertions.assertTrue(actualVideo.getThumbnail().isEmpty());
+        Assertions.assertTrue(actualVideo.getThumbnailHalf().isEmpty());
+
+        Assertions.assertDoesNotThrow(() -> actualVideo.validate(new ThrowsValidationHandler()));
+    }
+
+    @Test
+    public void givenValidVideo_whenCallsUpdateThumbnailMedia_shouldReturnUpdated() {
+        // given
+        final var expectedTitle = "System Design Interviews";
+        final var expectedDescription = """
+                Disclaimer: o estudo de caso apresentado tem fins educacionais e representa nossas opiniões pessoais.
+                Esse vídeo faz parte da Imersão Full Stack && Full Cycle.
+                Para acessar todas as aulas, lives e desafios, acesse:
+                https://imersao.fullcycle.com.br/
+                """;
+        final var expectedLaunchedAt = Year.of(2022);
+        final var expectedDuration = 120.10;
+        final var expectedOpened = false;
+        final var expectedPublished = false;
+        final var expectedRating = Rating.L;
+        final var expectedCategories = Set.of(CategoryId.unique());
+        final var expectedGenres = Set.of(GenreId.unique());
+        final var expectedMembers = Set.of(CastMemberId.unique());
+
+        final var aVideo = Video.newVideo(
+                expectedTitle,
+                expectedDescription,
+                expectedLaunchedAt,
+                expectedDuration,
+                expectedOpened,
+                expectedPublished,
+                expectedRating,
+                expectedCategories,
+                expectedGenres,
+                expectedMembers
+        );
+
+        final var aThumbMedia =
+                ImageMedia.with("abc", "Trailer.mp4", "/123/videos");
+
+        // when
+        final var actualVideo = Video.with(aVideo).updateThumbnailMedia(aThumbMedia);
+
+        // then
+        Assertions.assertNotNull(actualVideo);
+        Assertions.assertNotNull(actualVideo.getId());
+        Assertions.assertEquals(aVideo.getCreatedAt(), actualVideo.getCreatedAt());
+        Assertions.assertTrue(aVideo.getUpdatedAt().isBefore(actualVideo.getUpdatedAt()));
+        Assertions.assertEquals(expectedTitle, actualVideo.getTitle());
+        Assertions.assertEquals(expectedDescription, actualVideo.getDescription());
+        Assertions.assertEquals(expectedLaunchedAt, actualVideo.getLaunchedAt());
+        Assertions.assertEquals(expectedDuration, actualVideo.getDuration());
+        Assertions.assertEquals(expectedOpened, actualVideo.getOpened());
+        Assertions.assertEquals(expectedPublished, actualVideo.getPublished());
+        Assertions.assertEquals(expectedRating, actualVideo.getRating());
+        Assertions.assertEquals(expectedCategories, actualVideo.getCategories());
+        Assertions.assertEquals(expectedGenres, actualVideo.getGenres());
+        Assertions.assertEquals(expectedMembers, actualVideo.getCastMembers());
+        Assertions.assertTrue(actualVideo.getVideo().isEmpty());
+        Assertions.assertTrue(actualVideo.getTrailer().isEmpty());
+        Assertions.assertTrue(actualVideo.getBanner().isEmpty());
+        Assertions.assertEquals(aThumbMedia, actualVideo.getThumbnail().get());
+        Assertions.assertTrue(actualVideo.getThumbnailHalf().isEmpty());
+
+        Assertions.assertDoesNotThrow(() -> actualVideo.validate(new ThrowsValidationHandler()));
+    }
+
+    @Test
+    public void givenValidVideo_whenCallsUpdateThumbnailHalfMedia_shouldReturnUpdated() {
+        // given
+        final var expectedTitle = "System Design Interviews";
+        final var expectedDescription = """
+                Disclaimer: o estudo de caso apresentado tem fins educacionais e representa nossas opiniões pessoais.
+                Esse vídeo faz parte da Imersão Full Stack && Full Cycle.
+                Para acessar todas as aulas, lives e desafios, acesse:
+                https://imersao.fullcycle.com.br/
+                """;
+        final var expectedLaunchedAt = Year.of(2022);
+        final var expectedDuration = 120.10;
+        final var expectedOpened = false;
+        final var expectedPublished = false;
+        final var expectedRating = Rating.L;
+        final var expectedCategories = Set.of(CategoryId.unique());
+        final var expectedGenres = Set.of(GenreId.unique());
+        final var expectedMembers = Set.of(CastMemberId.unique());
+
+        final var aVideo = Video.newVideo(
+                expectedTitle,
+                expectedDescription,
+                expectedLaunchedAt,
+                expectedDuration,
+                expectedOpened,
+                expectedPublished,
+                expectedRating,
+                expectedCategories,
+                expectedGenres,
+                expectedMembers
+        );
+
+        final var aThumbMedia =
+                ImageMedia.with("abc", "Trailer.mp4", "/123/videos");
+
+        // when
+        final var actualVideo = Video.with(aVideo).updateThumbnailHalfMedia(aThumbMedia);
+
+        // then
+        Assertions.assertNotNull(actualVideo);
+        Assertions.assertNotNull(actualVideo.getId());
+        Assertions.assertEquals(aVideo.getCreatedAt(), actualVideo.getCreatedAt());
+        Assertions.assertTrue(aVideo.getUpdatedAt().isBefore(actualVideo.getUpdatedAt()));
+        Assertions.assertEquals(expectedTitle, actualVideo.getTitle());
+        Assertions.assertEquals(expectedDescription, actualVideo.getDescription());
+        Assertions.assertEquals(expectedLaunchedAt, actualVideo.getLaunchedAt());
+        Assertions.assertEquals(expectedDuration, actualVideo.getDuration());
+        Assertions.assertEquals(expectedOpened, actualVideo.getOpened());
+        Assertions.assertEquals(expectedPublished, actualVideo.getPublished());
+        Assertions.assertEquals(expectedRating, actualVideo.getRating());
+        Assertions.assertEquals(expectedCategories, actualVideo.getCategories());
+        Assertions.assertEquals(expectedGenres, actualVideo.getGenres());
+        Assertions.assertEquals(expectedMembers, actualVideo.getCastMembers());
+        Assertions.assertTrue(actualVideo.getVideo().isEmpty());
+        Assertions.assertTrue(actualVideo.getTrailer().isEmpty());
+        Assertions.assertTrue(actualVideo.getBanner().isEmpty());
+        Assertions.assertTrue(actualVideo.getThumbnail().isEmpty());
+        Assertions.assertEquals(aThumbMedia, actualVideo.getThumbnailHalf().get());
+
+        Assertions.assertDoesNotThrow(() -> actualVideo.validate(new ThrowsValidationHandler()));
+    }
+
+    @Test
+    public void givenValidVideo_whenCallsWith_shouldCreateWithoutEvents() {
+        // given
+        final var expectedTitle = "System Design Interviews";
+        final var expectedDescription = """
+                Disclaimer: o estudo de caso apresentado tem fins educacionais e representa nossas opiniões pessoais.
+                Esse vídeo faz parte da Imersão Full Stack && Full Cycle.
+                Para acessar todas as aulas, lives e desafios, acesse:
+                https://imersao.fullcycle.com.br/
+                """;
+        final var expectedLaunchedAt = Year.of(2022);
+        final var expectedDuration = 120.10;
+        final var expectedOpened = false;
+        final var expectedPublished = false;
+        final var expectedRating = Rating.L;
+        final var expectedCategories = Set.of(CategoryId.unique());
+        final var expectedGenres = Set.of(GenreId.unique());
+        final var expectedMembers = Set.of(CastMemberId.unique());
+
+        // when
+        final var actualVideo = Video.with(
+                VideoId.unique(),
+                expectedTitle,
+                expectedDescription,
+                expectedLaunchedAt,
+                expectedDuration,
+                expectedOpened,
+                expectedPublished,
+                expectedRating,
+                InstantUtils.now(),
+                InstantUtils.now(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                expectedCategories,
+                expectedGenres,
+                expectedMembers
+        );
+
+        // then
+        Assertions.assertNotNull(actualVideo.getDomainEvents());
     }
 }

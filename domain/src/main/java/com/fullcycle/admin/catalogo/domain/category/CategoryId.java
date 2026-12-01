@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalogo.domain.category;
 
 import com.fullcycle.admin.catalogo.domain.Identifier;
+import com.fullcycle.admin.catalogo.domain.utils.IdUtils;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -15,7 +16,7 @@ public class CategoryId extends Identifier {
     }
 
     public static CategoryId unique() {
-        return CategoryId.from(UUID.randomUUID());
+        return CategoryId.from(IdUtils.uuid());
     }
 
     public static CategoryId from(final String anId) {
@@ -23,7 +24,7 @@ public class CategoryId extends Identifier {
     }
 
     public static CategoryId from(final UUID anId) {
-        return new CategoryId(anId.toString().toLowerCase());
+        return new CategoryId(IdUtils.from(anId));
     }
 
     public String getValue() {

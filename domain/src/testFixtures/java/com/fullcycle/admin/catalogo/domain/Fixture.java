@@ -5,6 +5,7 @@ import com.fullcycle.admin.catalogo.domain.castmember.CastMemberType;
 import com.fullcycle.admin.catalogo.domain.category.Category;
 import com.fullcycle.admin.catalogo.domain.genre.Genre;
 import com.fullcycle.admin.catalogo.domain.resource.Resource;
+import com.fullcycle.admin.catalogo.domain.utils.IdUtils;
 import com.fullcycle.admin.catalogo.domain.video.AudioVideoMedia;
 import com.fullcycle.admin.catalogo.domain.video.ImageMedia;
 import com.fullcycle.admin.catalogo.domain.video.Rating;
@@ -14,7 +15,6 @@ import net.datafaker.Faker;
 
 import java.time.Year;
 import java.util.Set;
-import java.util.UUID;
 
 public final class Fixture {
 
@@ -200,7 +200,7 @@ public final class Fixture {
             return AudioVideoMedia.with(
                     checksum,
                     type.name().toLowerCase(),
-                    "/videos/" + UUID.randomUUID().toString().toLowerCase()
+                    "/videos/" + IdUtils.uuid()
             );
         }
 
@@ -209,7 +209,7 @@ public final class Fixture {
             return ImageMedia.with(
                     checksum,
                     type.name().toLowerCase(),
-                    "/images/" + UUID.randomUUID().toString().toLowerCase()
+                    "/images/" + IdUtils.uuid()
             );
         }
     }

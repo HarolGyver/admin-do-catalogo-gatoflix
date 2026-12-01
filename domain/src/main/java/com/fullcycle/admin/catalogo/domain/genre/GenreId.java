@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalogo.domain.genre;
 
 import com.fullcycle.admin.catalogo.domain.Identifier;
+import com.fullcycle.admin.catalogo.domain.utils.IdUtils;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -15,7 +16,7 @@ public class GenreId extends Identifier {
     }
 
     public static GenreId unique() {
-        return GenreId.from(UUID.randomUUID());
+        return GenreId.from(IdUtils.uuid());
     }
 
     public static GenreId from(final String anId) {
@@ -23,7 +24,7 @@ public class GenreId extends Identifier {
     }
 
     public static GenreId from(final UUID anId) {
-        return new GenreId(anId.toString().toLowerCase());
+        return new GenreId(IdUtils.from(anId));
     }
 
     @Override

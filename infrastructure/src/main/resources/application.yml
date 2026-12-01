@@ -37,3 +37,49 @@ spring:
         query.plan_cache_max_size: 2048
         query.fail_on_pagination_over_collection_fetch: true
         generate_statistics: false
+  rabbitmq:
+    host: ${AMQP_HOST:localhost}
+    port: ${AMQP_PORT:5672}
+    username: ${AMQP_USERNAME:guest}
+    password: ${AMQP_PASSWORD:guest}
+    listener:
+      simple:
+        auto-startup: ${AMQP_ENABLED:false}
+  servlet:
+    multipart:
+      max-file-size: 10GB
+      max-request-size: 100GB
+
+amqp:
+  enabled: ${AMQP_ENABLED:false}
+  admin:
+    auto-create: ${AMQP_ADMIN_AUTO_CREATE:false}
+  queues:
+    video-created:
+      exchange: video.events
+      routing-key: video.created
+      queue: video.created.queue
+    video-encoded:
+      exchange: video.events
+      routing-key: video.encoded
+      queue: video.encoded.queue
+
+storage:
+  catalogo-videos:
+    location-pattern: videoId-{videoId}
+    filename-pattern: type-{type}
+
+google:
+  cloud:
+    credentials: ${GOOGLE_CLOUD_CREDENTIALS:}
+    project-id: ${GOOGLE_CLOUD_PROJECT_ID:gatoflix}
+    storage:
+      enabled: ${GOOGLE_CLOUD_STORAGE_ENABLED:false}
+      catalogo-videos:
+        bucket: ${GOOGLE_CLOUD_STORAGE_BUCKET:gatoflix-videos}
+        connect-timeout: 1000
+        read-timeout: 2000
+        retry-delay: 50
+        retry-max-delay: 50
+        retry-max-attempts: 2
+        retry-multiplier: 1.0
