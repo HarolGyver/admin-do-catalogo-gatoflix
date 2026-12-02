@@ -6,6 +6,7 @@ import com.fullcycle.admin.catalogo.infrastructure.video.models.UpdateVideoReque
 import com.fullcycle.admin.catalogo.infrastructure.video.models.VideoListResponse;
 import com.fullcycle.admin.catalogo.infrastructure.video.models.VideoResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -132,10 +133,15 @@ public interface VideoAPI {
     })
     ResponseEntity<byte[]> getMediaByType(
             @PathVariable(name = "id") String id,
+            @Parameter(description = "Media type: VIDEO, TRAILER, BANNER, THUMBNAIL, THUMBNAIL_HALF")
             @PathVariable(name = "type") String type
     );
 
-    @PostMapping(value = "{id}/medias/{type}")
+    @PostMapping(
+            value = "{id}/medias/{type}",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
     @Operation(summary = "Upload a video media by its type")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Media created successfully"),
@@ -145,6 +151,7 @@ public interface VideoAPI {
     })
     ResponseEntity<?> uploadMediaByType(
             @PathVariable(name = "id") String id,
+            @Parameter(description = "Media type: VIDEO, TRAILER, BANNER, THUMBNAIL, THUMBNAIL_HALF")
             @PathVariable(name = "type") String type,
             @RequestParam(name = "media_file") MultipartFile media
     );

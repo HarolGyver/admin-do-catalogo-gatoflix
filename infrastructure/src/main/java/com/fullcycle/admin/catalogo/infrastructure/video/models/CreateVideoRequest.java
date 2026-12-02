@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalogo.infrastructure.video.models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.Set;
 
@@ -11,6 +12,7 @@ public record CreateVideoRequest(
         @JsonProperty("year_launched") Integer yearLaunched,
         @JsonProperty("opened") Boolean opened,
         @JsonProperty("published") Boolean published,
+        @Schema(description = "Rating: ER, L, 10, 12, 14, 16, 18", example = "L")
         @JsonProperty("rating") String rating,
         @JsonProperty("cast_members") Set<String> castMembers,
         @JsonProperty("categories") Set<String> categories,

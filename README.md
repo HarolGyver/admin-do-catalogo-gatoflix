@@ -16,8 +16,9 @@ admin-do-catalogo-gatoflix/
 ## Tecnologias
 
 - **Java 27** + **Gradle** (Wrapper)
-- **Spring Boot 4.2.0** (`webmvc`, `data-jpa`, `flyway`)
+- **Spring Boot 4.2.0** (`webmvc`, `data-jpa`, `flyway`, `rabbitmq`)
 - **MySQL** (ambiente de desenvolvimento/produção e testes E2E com **Testcontainers**)
+- **RabbitMQ** (mensageria AMQP para eventos de vídeo)
 - **H2 Database** em modo MySQL (testes de slice/integração)
 - **Flyway** para versionamento de migrations SQL (`infrastructure/src/main/resources/db/migration`)
 - **Springdoc OpenAPI 3** (Swagger UI)
@@ -26,11 +27,11 @@ admin-do-catalogo-gatoflix/
 ## Pré-requisitos
 
 - **Java 27** (JDK)
-- **Docker** e **Docker Compose** (para subir o MySQL local e executar testes E2E com Testcontainers)
+- **Docker** e **Docker Compose** (para subir MySQL e RabbitMQ locais e executar testes E2E com Testcontainers)
 
 ## Como Executar Localmente
 
-1. **Suba o banco de dados MySQL:**
+1. **Suba os containers (MySQL e RabbitMQ):**
 
    ```bash
    docker compose up -d
@@ -39,15 +40,16 @@ admin-do-catalogo-gatoflix/
 2. **Inicie a aplicação com o profile `development`:**
 
    ```bash
-   ./gradlew :infrastructure:bootRun --args='--spring.profiles.active=development'
+   AMQP_ENABLED=true ./gradlew :infrastructure:bootRun --args='--spring.profiles.active=development'
    ```
 
    As migrations do Flyway são aplicadas automaticamente na inicialização da aplicação.
 
-3. **Acesse a API e a documentação Swagger:**
+3. **Acesse a API, a documentação Swagger e o painel do RabbitMQ:**
    - Base URL: `http://localhost:8080/api`
    - Swagger UI: `http://localhost:8080/api/swagger-ui.html`
    - OpenAPI JSON: `http://localhost:8080/api/v3/api-docs`
+   - RabbitMQ Management: `http://localhost:15672` (`guest` / `guest`)
 
 ### Variáveis de Ambiente Principais
 
@@ -58,6 +60,11 @@ admin-do-catalogo-gatoflix/
 | `MYSQL_USERNAME` | Usuário do banco | `root` |
 | `MYSQL_PASSWORD` | Senha do banco | `123456` |
 | `HIKARI_MAX_POOL_SIZE` | Tamanho máximo do pool HikariCP | `20` |
+| `AMQP_ENABLED` | Habilita publicação/consumo AMQP no RabbitMQ | `false` |
+| `AMQP_HOST` | Host do broker RabbitMQ | `localhost` |
+| `AMQP_PORT` | Porta AMQP do RabbitMQ | `5672` |
+| `AMQP_USERNAME` | Usuário do RabbitMQ | `guest` |
+| `AMQP_PASSWORD` | Senha do RabbitMQ | `guest` |
 
 ## Endpoints Principais
 
