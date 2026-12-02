@@ -7,4 +7,6 @@ version = '1.0-SNAPSHOT'
 
 dependencies {
     testFixturesImplementation 'net.datafaker:datafaker:2.5.4'
+    testFixturesCompileOnly platform('org.junit:junit-bom:5.11.4')
+    testFixturesCompileOnly 'org.junit.jupiter:junit-jupiter-api'
 }

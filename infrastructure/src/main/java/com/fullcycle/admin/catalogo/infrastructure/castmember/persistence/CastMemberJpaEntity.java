@@ -19,7 +19,8 @@ import java.time.Instant;
 public class CastMemberJpaEntity {
 
     @Id
-    @Column(name = "id", nullable = false, length = 36)
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "id", nullable = false, length = 32)
     private String id;
 
     @Column(name = "name", nullable = false, length = 255)

@@ -2,6 +2,8 @@ package com.fullcycle.admin.catalogo.infrastructure.genre.persistence;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -9,10 +11,12 @@ import java.util.Objects;
 @Embeddable
 public class GenreCategoryId implements Serializable {
 
-    @Column(name = "genre_id", nullable = false)
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "genre_id", nullable = false, length = 32)
     private String genreId;
 
-    @Column(name = "category_id", nullable = false)
+    @JdbcTypeCode(SqlTypes.CHAR)
+    @Column(name = "category_id", nullable = false, length = 32)
     private String categoryId;
 
     public GenreCategoryId() {

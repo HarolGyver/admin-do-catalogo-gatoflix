@@ -295,10 +295,4 @@ public class CreateGenreUseCaseTest extends UseCaseTest {
                         && aGenre.getCategories().isEmpty()
         ));
     }
-
-    private List<String> asString(final List<CategoryId> categories) {
-        return categories.stream()
-                .map(CategoryId::getValue)
-                .toList();
-    }
 }

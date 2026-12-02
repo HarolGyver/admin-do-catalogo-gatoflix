@@ -1,6 +1,7 @@
 package com.fullcycle.admin.catalogo.domain.castmember;
 
 import com.fullcycle.admin.catalogo.domain.Identifier;
+import com.fullcycle.admin.catalogo.domain.utils.IdUtils;
 
 import java.util.Objects;
 import java.util.UUID;
@@ -15,7 +16,7 @@ public class CastMemberId extends Identifier {
     }
 
     public static CastMemberId unique() {
-        return CastMemberId.from(UUID.randomUUID());
+        return CastMemberId.from(IdUtils.uuid());
     }
 
     public static CastMemberId from(final String anId) {
@@ -23,7 +24,7 @@ public class CastMemberId extends Identifier {
     }
 
     public static CastMemberId from(final UUID anId) {
-        return new CastMemberId(anId.toString().toLowerCase());
+        return new CastMemberId(IdUtils.from(anId));
     }
 
     @Override
