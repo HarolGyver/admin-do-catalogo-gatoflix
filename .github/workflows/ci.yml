@@ -5,6 +5,7 @@ on:
     branches: [main]
   push:
     branches: ['feat/**', 'fix/**', 'refactor/**']
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
