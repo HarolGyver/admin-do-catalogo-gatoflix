@@ -2,7 +2,7 @@
 java = "27"
 jacoco = "0.8.16"
 spring-boot = "4.2.0"
-flyway = "12.11.0"
+flyway = "13.13.0"
 mysql-connector = "26.10.0"
 vavr = "0.10.4"
 springdoc = "3.2.1"

@@ -3,7 +3,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath 'org.flywaydb:flyway-mysql:12.11.0'
+        classpath 'org.flywaydb:flyway-mysql:13.13.0'
         classpath 'com.mysql:mysql-connector-j:26.10.0'
     }
 }
