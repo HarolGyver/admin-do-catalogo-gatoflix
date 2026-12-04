@@ -53,6 +53,13 @@ spring:
     listener:
       simple:
         auto-startup: ${AMQP_ENABLED:false}
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: ${AMQP_RETRY_MAX_ATTEMPTS:3}
+          initial-interval: ${AMQP_RETRY_INITIAL_INTERVAL:1s}
+          multiplier: ${AMQP_RETRY_MULTIPLIER:2.0}
+          max-interval: ${AMQP_RETRY_MAX_INTERVAL:10s}
   servlet:
     multipart:
       max-file-size: 10GB

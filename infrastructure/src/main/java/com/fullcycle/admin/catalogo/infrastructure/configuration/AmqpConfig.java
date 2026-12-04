@@ -9,6 +9,7 @@ import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.DirectExchange;
 import org.springframework.amqp.core.Exchange;
 import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -60,7 +61,10 @@ public class AmqpConfig {
         @Bean
         @VideoEncodedQueue
         public Queue videoEncodedQueue(@VideoEncodedQueue final QueueProperties props) {
-            return new Queue(props.getQueue());
+            return QueueBuilder.durable(props.getQueue())
+                    .deadLetterExchange(props.getExchange() + ".dlx")
+                    .deadLetterRoutingKey(props.getRoutingKey() + ".dlq")
+                    .build();
         }
 
         @Bean
@@ -71,6 +75,27 @@ public class AmqpConfig {
                 @VideoEncodedQueue final QueueProperties props
         ) {
             return BindingBuilder.bind(queue).to(exchange).with(props.getRoutingKey());
+        }
+
+        @Bean
+        public DirectExchange videoEventsDeadLetterExchange(@VideoEncodedQueue final QueueProperties props) {
+            return new DirectExchange(props.getExchange() + ".dlx");
+        }
+
+        @Bean
+        public Queue videoEncodedDeadLetterQueue(@VideoEncodedQueue final QueueProperties props) {
+            return QueueBuilder.durable(props.getQueue() + ".dlq").build();
+        }
+
+        @Bean
+        public Binding videoEncodedDeadLetterBinding(
+                final DirectExchange videoEventsDeadLetterExchange,
+                final Queue videoEncodedDeadLetterQueue,
+                @VideoEncodedQueue final QueueProperties props
+        ) {
+            return BindingBuilder.bind(videoEncodedDeadLetterQueue)
+                    .to(videoEventsDeadLetterExchange)
+                    .with(props.getRoutingKey() + ".dlq");
         }
     }
 }

@@ -1,0 +1,34 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+jobs:
+  java-ci:
+    uses: HarolGyver/gatoflix-workflows/.github/workflows/java-gradle-ci.yml@v1
+    with:
+      java-version: '27'
+      run-e2e: true
+      bootjar-task: ':infrastructure:bootJar'
+      upload-coverage: true
+
+  publish-image:
+    needs: java-ci
+    uses: HarolGyver/gatoflix-workflows/.github/workflows/docker-build-scan.yml@v1
+    with:
+      image-name: ${{ github.repository }}
+      registry: ghcr.io
+      push: true
+    secrets: inherit

@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ['feat/**', 'fix/**', 'refactor/**']
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  java-ci:
+    uses: HarolGyver/gatoflix-workflows/.github/workflows/java-gradle-ci.yml@v1
+    with:
+      java-version: '27'
+      run-e2e: true
+      bootjar-task: ':infrastructure:bootJar'
+      upload-coverage: true
+
+  docker-ci:
+    needs: java-ci
+    uses: HarolGyver/gatoflix-workflows/.github/workflows/docker-build-scan.yml@v1
+    with:
+      image-name: ${{ github.repository }}
+      push: false

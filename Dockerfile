@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM eclipse-temurin:27-jdk-alpine AS builder
+FROM eclipse-temurin:27-jdk AS builder
 
 WORKDIR /workspace
 
@@ -19,18 +19,18 @@ COPY infrastructure/src ./infrastructure/src
 
 RUN ./gradlew :infrastructure:bootJar --no-daemon
 
-FROM eclipse-temurin:27-jre-alpine AS runtime
+FROM eclipse-temurin:27-jre AS runtime
 
 WORKDIR /app
 
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN groupadd --system appgroup && useradd --system --gid appgroup appuser
 
 COPY --from=builder --chown=appuser:appgroup /workspace/build/libs/application.jar /app/application.jar
 
 USER appuser
 
 ENV SERVER_PORT=8080
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=75.0"
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=75.0 -Djava.net.preferIPv4Stack=true"
 
 EXPOSE 8080
 
