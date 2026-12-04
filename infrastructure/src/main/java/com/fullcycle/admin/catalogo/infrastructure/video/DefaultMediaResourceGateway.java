@@ -58,7 +58,7 @@ public class DefaultMediaResourceGateway implements MediaResourceGateway {
     }
 
     private String filename(final VideoMediaType aType) {
-        return filenamePattern.replace("{type}", aType.name());
+        return filenamePattern.replace("{type}", aType.name().toLowerCase());
     }
 
     private String folder(final VideoId anId) {

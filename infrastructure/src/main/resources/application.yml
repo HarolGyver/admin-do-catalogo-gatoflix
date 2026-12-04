@@ -67,7 +67,7 @@ amqp:
 storage:
   catalogo-videos:
     location-pattern: videoId-{videoId}
-    filename-pattern: type-{type}
+    filename-pattern: "{type}"
 
 google:
   cloud:

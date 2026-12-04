@@ -187,10 +187,13 @@ public class VideoController implements VideoAPI {
     @Override
     public ResponseEntity<byte[]> getMediaByType(final String id, final String type) {
         final var aMedia = this.getMediaUseCase.execute(GetMediaCommand.with(id, type));
+        final var dispositionType = aMedia.contentType() != null && aMedia.contentType().startsWith("image/")
+                ? "inline"
+                : "attachment";
         return ResponseEntity.ok()
                 .contentType(MediaType.valueOf(aMedia.contentType()))
                 .contentLength(aMedia.content().length)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=%s".formatted(aMedia.name()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, "%s; filename=%s".formatted(dispositionType, aMedia.name()))
                 .body(aMedia.content());
     }
 

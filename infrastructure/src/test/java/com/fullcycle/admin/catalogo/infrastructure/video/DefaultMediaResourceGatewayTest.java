@@ -46,7 +46,7 @@ class DefaultMediaResourceGatewayTest {
         final var expectedVideoId = VideoId.unique();
         final var expectedType = VideoMediaType.VIDEO;
         final var expectedResource = resource(expectedType);
-        final var expectedLocation = "videoId-%s/type-%s".formatted(expectedVideoId.getValue(), expectedType.name());
+        final var expectedLocation = "videoId-%s/%s".formatted(expectedVideoId.getValue(), expectedType.name().toLowerCase());
         final var expectedStatus = MediaStatus.PENDING;
         final var expectedEncodedLocation = "";
 
@@ -73,7 +73,7 @@ class DefaultMediaResourceGatewayTest {
         final var expectedVideoId = VideoId.unique();
         final var expectedType = VideoMediaType.BANNER;
         final var expectedResource = resource(expectedType);
-        final var expectedLocation = "videoId-%s/type-%s".formatted(expectedVideoId.getValue(), expectedType.name());
+        final var expectedLocation = "videoId-%s/%s".formatted(expectedVideoId.getValue(), expectedType.name().toLowerCase());
 
         // when
         final var actualMedia =
@@ -97,9 +97,9 @@ class DefaultMediaResourceGatewayTest {
         final var expectedType = VideoMediaType.VIDEO;
         final var expectedResource = resource(expectedType);
 
-        storageService().store("videoId-%s/type-%s".formatted(videoOne.getValue(), expectedType), expectedResource);
-        storageService().store("videoId-%s/type-%s".formatted(videoOne.getValue(), VideoMediaType.TRAILER.name()), resource(mediaType()));
-        storageService().store("videoId-%s/type-%s".formatted(videoOne.getValue(), VideoMediaType.BANNER.name()), resource(mediaType()));
+        storageService().store("videoId-%s/%s".formatted(videoOne.getValue(), expectedType.name().toLowerCase()), expectedResource);
+        storageService().store("videoId-%s/%s".formatted(videoOne.getValue(), VideoMediaType.TRAILER.name().toLowerCase()), resource(mediaType()));
+        storageService().store("videoId-%s/%s".formatted(videoOne.getValue(), VideoMediaType.BANNER.name().toLowerCase()), resource(mediaType()));
 
         Assertions.assertEquals(3, storageService().storage().size());
 
@@ -116,9 +116,9 @@ class DefaultMediaResourceGatewayTest {
         final var videoOne = VideoId.unique();
         final var expectedType = VideoMediaType.THUMBNAIL;
 
-        storageService().store("videoId-%s/type-%s".formatted(videoOne.getValue(), VideoMediaType.VIDEO.name()), resource(mediaType()));
-        storageService().store("videoId-%s/type-%s".formatted(videoOne.getValue(), VideoMediaType.TRAILER.name()), resource(mediaType()));
-        storageService().store("videoId-%s/type-%s".formatted(videoOne.getValue(), VideoMediaType.BANNER.name()), resource(mediaType()));
+        storageService().store("videoId-%s/%s".formatted(videoOne.getValue(), VideoMediaType.VIDEO.name().toLowerCase()), resource(mediaType()));
+        storageService().store("videoId-%s/%s".formatted(videoOne.getValue(), VideoMediaType.TRAILER.name().toLowerCase()), resource(mediaType()));
+        storageService().store("videoId-%s/%s".formatted(videoOne.getValue(), VideoMediaType.BANNER.name().toLowerCase()), resource(mediaType()));
 
         Assertions.assertEquals(3, storageService().storage().size());
 
@@ -136,13 +136,13 @@ class DefaultMediaResourceGatewayTest {
         final var videoTwo = VideoId.unique();
 
         final var toBeDeleted = new ArrayList<String>();
-        toBeDeleted.add("videoId-%s/type-%s".formatted(videoOne.getValue(), VideoMediaType.VIDEO.name()));
-        toBeDeleted.add("videoId-%s/type-%s".formatted(videoOne.getValue(), VideoMediaType.TRAILER.name()));
-        toBeDeleted.add("videoId-%s/type-%s".formatted(videoOne.getValue(), VideoMediaType.BANNER.name()));
+        toBeDeleted.add("videoId-%s/%s".formatted(videoOne.getValue(), VideoMediaType.VIDEO.name().toLowerCase()));
+        toBeDeleted.add("videoId-%s/%s".formatted(videoOne.getValue(), VideoMediaType.TRAILER.name().toLowerCase()));
+        toBeDeleted.add("videoId-%s/%s".formatted(videoOne.getValue(), VideoMediaType.BANNER.name().toLowerCase()));
 
         final var expectedValues = new ArrayList<String>();
-        expectedValues.add("videoId-%s/type-%s".formatted(videoTwo.getValue(), VideoMediaType.VIDEO.name()));
-        expectedValues.add("videoId-%s/type-%s".formatted(videoTwo.getValue(), VideoMediaType.BANNER.name()));
+        expectedValues.add("videoId-%s/%s".formatted(videoTwo.getValue(), VideoMediaType.VIDEO.name().toLowerCase()));
+        expectedValues.add("videoId-%s/%s".formatted(videoTwo.getValue(), VideoMediaType.BANNER.name().toLowerCase()));
 
         toBeDeleted.forEach(id -> storageService().store(id, resource(mediaType())));
         expectedValues.forEach(id -> storageService().store(id, resource(mediaType())));

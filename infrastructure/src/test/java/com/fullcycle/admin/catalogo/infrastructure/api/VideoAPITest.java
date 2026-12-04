@@ -734,6 +734,35 @@ public class VideoAPITest {
         }
 
         @Test
+        public void givenAValidVideoIdAndImageType_whenCallsGetMediaById_shouldReturnInlineContent() throws Exception {
+                // given
+                final var expectedId = VideoId.unique();
+                final var expectedMediaType = VideoMediaType.BANNER;
+                final var expectedResource = Fixture.Videos.resource(expectedMediaType);
+
+                final var expectedMedia = new MediaOutput(
+                                expectedResource.content(),
+                                "image/jpeg",
+                                expectedResource.name());
+
+                when(getMediaUseCase.execute(any())).thenReturn(expectedMedia);
+
+                // when
+                final var aRequest = get("/videos/{id}/medias/{type}", expectedId.getValue(), expectedMediaType.name());
+
+                final var response = this.mvc.perform(aRequest);
+
+                // then
+                response.andExpect(status().isOk())
+                                .andExpect(header().string(CONTENT_TYPE, "image/jpeg"))
+                                .andExpect(header().string(CONTENT_LENGTH,
+                                                String.valueOf(expectedMedia.content().length)))
+                                .andExpect(header().string(CONTENT_DISPOSITION,
+                                                "inline; filename=%s".formatted(expectedMedia.name())))
+                                .andExpect(content().bytes(expectedMedia.content()));
+        }
+
+        @Test
         public void givenAValidVideoIdAndFile_whenCallsUploadMedia_shouldStoreIt() throws Exception {
                 // given
                 final var expectedId = VideoId.unique();

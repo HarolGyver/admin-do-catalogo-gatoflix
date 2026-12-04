@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 public class StorageProperties {
 
     private String locationPattern = "videoId-{videoId}";
-    private String filenamePattern = "type-{type}";
+    private String filenamePattern = "{type}";
 
     public String getLocationPattern() {
         return locationPattern;
