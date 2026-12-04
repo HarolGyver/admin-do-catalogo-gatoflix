@@ -1,0 +1,59 @@
+[versions]
+java = "27"
+jacoco = "0.8.16"
+spring-boot = "4.2.0"
+flyway = "12.11.0"
+mysql-connector = "26.10.0"
+vavr = "0.10.4"
+springdoc = "3.2.1"
+google-cloud-storage = "2.79.0"
+datafaker = "2.5.4"
+junit = "5.11.4"
+mockito = "5.24.0"
+versions-plugin = "0.67.0"
+
+[libraries]
+# Core & domain/application
+vavr = { module = "io.vavr:vavr", version.ref = "vavr" }
+datafaker = { module = "net.datafaker:datafaker", version.ref = "datafaker" }
+google-cloud-storage = { module = "com.google.cloud:google-cloud-storage", version.ref = "google-cloud-storage" }
+springdoc-openapi-webmvc-ui = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springdoc" }
+
+# Spring Boot BOM & starters (native Gradle platform)
+spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-dependencies", version.ref = "spring-boot" }
+spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+spring-boot-starter-data-jpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+spring-boot-starter-flyway = { module = "org.springframework.boot:spring-boot-starter-flyway" }
+spring-boot-starter-rabbitmq = { module = "org.springframework.boot:spring-boot-starter-rabbitmq" }
+spring-boot-starter-actuator = { module = "org.springframework.boot:spring-boot-starter-actuator" }
+spring-boot-h2console = { module = "org.springframework.boot:spring-boot-h2console" }
+
+# Database drivers & Flyway runtime (versions managed by Spring Boot BOM)
+mysql-connector-j = { module = "com.mysql:mysql-connector-j" }
+h2 = { module = "com.h2database:h2" }
+flyway-mysql = { module = "org.flywaydb:flyway-mysql" }
+
+# Flyway Gradle plugin classpath (versioned explicitly for buildscript)
+flyway-mysql-plugin = { module = "org.flywaydb:flyway-mysql", version.ref = "flyway" }
+mysql-connector-j-plugin = { module = "com.mysql:mysql-connector-j", version.ref = "mysql-connector" }
+
+# Testing
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-jupiter-api = { module = "org.junit.jupiter:junit-jupiter-api" }
+junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+mockito-junit-jupiter = { module = "org.mockito:mockito-junit-jupiter", version.ref = "mockito" }
+
+spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
+spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test" }
+spring-boot-starter-data-jpa-test = { module = "org.springframework.boot:spring-boot-starter-data-jpa-test" }
+spring-boot-starter-flyway-test = { module = "org.springframework.boot:spring-boot-starter-flyway-test" }
+spring-boot-starter-rabbitmq-test = { module = "org.springframework.boot:spring-boot-starter-rabbitmq-test" }
+spring-boot-testcontainers = { module = "org.springframework.boot:spring-boot-testcontainers" }
+testcontainers-junit-jupiter = { module = "org.testcontainers:testcontainers-junit-jupiter" }
+testcontainers-mysql = { module = "org.testcontainers:testcontainers-mysql" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+flyway = { id = "org.flywaydb.flyway", version.ref = "flyway" }
+versions = { id = "io.github.ben-manes.versions", version.ref = "versions-plugin" }

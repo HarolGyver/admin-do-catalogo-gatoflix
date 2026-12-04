@@ -1,33 +1,42 @@
 plugins {
-    id 'java'
+    id 'base'
+    id 'jacoco-report-aggregation'
+    alias(libs.plugins.versions)
 }
 
 group = 'com.fullcycle.admin.catalogo'
 version = '1.0-SNAPSHOT'
 
-repositories {
-    mavenCentral()
+jacoco {
+    toolVersion = libs.versions.jacoco.get()
 }
 
-subprojects {
-    apply plugin: 'java'
+dependencies {
+    jacocoAggregation project(':domain')
+    jacocoAggregation project(':application')
+    jacocoAggregation project(':infrastructure')
+}
 
-    group = 'com.fullcycle.admin.catalogo'
-    version = '1.0-SNAPSHOT'
-
-    repositories {
-        mavenCentral()
-    }
-
-    dependencies {
-        if (project.name != 'infrastructure') {
-            testImplementation platform('org.junit:junit-bom:5.11.4')
-            testImplementation 'org.junit.jupiter:junit-jupiter'
+reporting {
+    reports {
+        testCodeCoverageReport(JacocoCoverageReport) {
+            testSuiteName = 'test'
         }
-        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
+}
 
-    test {
-        useJUnitPlatform()
+tasks.named('check') {
+    dependsOn tasks.named('testCodeCoverageReport', JacocoReport)
+}
+
+def isNonStable = { String version ->
+    def stableKeyword = ['RELEASE', 'FINAL', 'GA'].any { it -> version.toUpperCase().contains(it) }
+    def regex = /^[0-9,.v-]+(-r)?$/
+    return !stableKeyword && !(version ==~ regex)
+}
+
+tasks.named('dependencyUpdates') {
+    rejectVersionIf {
+        isNonStable(it.candidate.version) && !isNonStable(it.currentVersion)
     }
 }

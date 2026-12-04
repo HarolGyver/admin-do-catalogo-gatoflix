@@ -3,12 +3,18 @@ services:
     container_name: adm_videos_mysql
     image: mysql:latest
     environment:
-      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-123456}
       MYSQL_DATABASE: adm_videos
     ports:
       - "3306:3306"
     volumes:
       - adm_videos_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
     networks:
       - adm_videos_network
 
@@ -29,6 +35,39 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - adm_videos_network
+
+  app:
+    container_name: adm_videos_app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-development}
+      SERVER_PORT: 8080
+      MYSQL_URL: jdbc:mysql://mysql:3306/adm_videos?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+      MYSQL_USERNAME: ${MYSQL_USERNAME:-root}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-123456}
+      AMQP_ENABLED: ${AMQP_ENABLED:-true}
+      AMQP_HOST: rabbitmq
+      AMQP_PORT: 5672
+      AMQP_USERNAME: ${AMQP_USERNAME:-guest}
+      AMQP_PASSWORD: ${AMQP_PASSWORD:-guest}
+      GOOGLE_CLOUD_STORAGE_ENABLED: ${GOOGLE_CLOUD_STORAGE_ENABLED:-false}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080/api/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     networks:
       - adm_videos_network
 

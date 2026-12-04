@@ -1,0 +1,11 @@
+.git
+.github
+.gradle
+.idea
+.vscode
+build
+**/build
+**/bin
+docs
+docker-compose.yaml
+*.md

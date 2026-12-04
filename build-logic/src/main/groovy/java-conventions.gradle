@@ -1,0 +1,71 @@
+plugins {
+    id 'java'
+    id 'jacoco'
+}
+
+version = '1.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(27)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+jacoco {
+    toolVersion = '0.8.16'
+}
+
+dependencies {
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+tasks.register('unitTests', Test) {
+    description = 'Runs unit tests tagged with @Tag("unitTest").'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    failOnNoDiscoveredTests = false
+    useJUnitPlatform {
+        includeTags 'unitTest'
+    }
+}
+
+tasks.register('integrationTests', Test) {
+    description = 'Runs integration tests tagged with @Tag("integrationTest").'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    failOnNoDiscoveredTests = false
+    useJUnitPlatform {
+        includeTags 'integrationTest'
+    }
+    shouldRunAfter tasks.named('unitTests')
+}
+
+tasks.register('e2eTests', Test) {
+    description = 'Runs end-to-end tests tagged with @Tag("e2eTest").'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    failOnNoDiscoveredTests = false
+    useJUnitPlatform {
+        includeTags 'e2eTest'
+    }
+    shouldRunAfter tasks.named('integrationTests')
+}
+
+tasks.named('jacocoTestReport', JacocoReport) {
+    dependsOn tasks.named('test')
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
