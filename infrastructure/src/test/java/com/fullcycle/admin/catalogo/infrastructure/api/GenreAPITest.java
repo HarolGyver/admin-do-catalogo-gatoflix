@@ -1,8 +1,7 @@
 package com.fullcycle.admin.catalogo.infrastructure.api;
 
+import com.fullcycle.admin.catalogo.ApiTest;
 import com.fullcycle.admin.catalogo.ControllerTest;
-import com.fullcycle.admin.catalogo.infrastructure.configuration.SecurityConfig;
-import org.springframework.security.test.context.support.WithMockUser;
 import com.fullcycle.admin.catalogo.application.genre.create.CreateGenreOutput;
 import com.fullcycle.admin.catalogo.application.genre.create.CreateGenreUseCase;
 import com.fullcycle.admin.catalogo.application.genre.delete.DeleteGenreUseCase;
@@ -52,7 +51,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ControllerTest(controllers = GenreAPI.class)
-@WithMockUser(roles = SecurityConfig.ROLE_GENRES)
 public class GenreAPITest {
 
     @Autowired
@@ -89,6 +87,7 @@ public class GenreAPITest {
                 .thenReturn(CreateGenreOutput.from(expectedId));
 
         final var aRequest = post("/genres")
+                .with(ApiTest.genres())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(this.mapper.writeValueAsString(aCommand));
 
@@ -120,6 +119,7 @@ public class GenreAPITest {
                 .thenThrow(new NotificationException("Error", Notification.create(new Error(expectedErrorMessage))));
 
         final var aRequest = post("/genres")
+                .with(ApiTest.genres())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(this.mapper.writeValueAsString(aCommand));
 
@@ -154,6 +154,7 @@ public class GenreAPITest {
                 .thenReturn(GenreOutput.from(aGenre));
 
         final var aRequest = get("/genres/{id}", expectedId)
+                .with(ApiTest.genres())
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON);
 
@@ -182,6 +183,7 @@ public class GenreAPITest {
                 .thenThrow(NotFoundException.with(Genre.class, expectedId));
 
         final var aRequest = get("/genres/{id}", expectedId.getValue())
+                .with(ApiTest.genres())
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON);
 
@@ -210,6 +212,7 @@ public class GenreAPITest {
                 .thenReturn(UpdateGenreOutput.from(aGenre));
 
         final var aRequest = put("/genres/{id}", expectedId)
+                .with(ApiTest.genres())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(this.mapper.writeValueAsString(aCommand));
 
@@ -244,6 +247,7 @@ public class GenreAPITest {
                 .thenThrow(new NotificationException("Error", Notification.create(new Error(expectedErrorMessage))));
 
         final var aRequest = put("/genres/{id}", expectedId)
+                .with(ApiTest.genres())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(this.mapper.writeValueAsString(aCommand));
 
@@ -271,6 +275,7 @@ public class GenreAPITest {
                 .when(deleteGenreUseCase).execute(any());
 
         final var aRequest = delete("/genres/{id}", expectedId)
+                .with(ApiTest.genres())
                 .accept(MediaType.APPLICATION_JSON);
 
         final var response = this.mvc.perform(aRequest)
@@ -301,6 +306,7 @@ public class GenreAPITest {
                 .thenReturn(new Pagination<>(expectedPage, expectedPerPage, expectedTotal, expectedItems));
 
         final var aRequest = get("/genres")
+                .with(ApiTest.genres())
                 .queryParam("page", String.valueOf(expectedPage))
                 .queryParam("perPage", String.valueOf(expectedPerPage))
                 .queryParam("sort", expectedSort)

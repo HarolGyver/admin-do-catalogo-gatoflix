@@ -1,8 +1,7 @@
 package com.fullcycle.admin.catalogo.infrastructure.api;
 
+import com.fullcycle.admin.catalogo.ApiTest;
 import com.fullcycle.admin.catalogo.ControllerTest;
-import com.fullcycle.admin.catalogo.infrastructure.configuration.SecurityConfig;
-import org.springframework.security.test.context.support.WithMockUser;
 import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.application.castmember.create.CreateCastMemberOutput;
 import com.fullcycle.admin.catalogo.application.castmember.create.CreateCastMemberUseCase;
@@ -51,7 +50,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ControllerTest(controllers = CastMemberAPI.class)
-@WithMockUser(roles = SecurityConfig.ROLE_CAST_MEMBERS)
 public class CastMemberAPITest {
 
     @Autowired
@@ -87,6 +85,7 @@ public class CastMemberAPITest {
                 .thenReturn(CreateCastMemberOutput.from(expectedId));
 
         final var aRequest = post("/cast_members")
+                .with(ApiTest.castMembers())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(aCommand));
 
@@ -111,6 +110,7 @@ public class CastMemberAPITest {
                 .thenThrow(NotificationException.with(new Error(expectedErrorMessage)));
 
         final var aRequest = post("/cast_members")
+                .with(ApiTest.castMembers())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(aCommand));
 
@@ -132,6 +132,7 @@ public class CastMemberAPITest {
                 """;
 
         final var aRequest = post("/cast_members")
+                .with(ApiTest.castMembers())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(payload);
 
@@ -147,6 +148,7 @@ public class CastMemberAPITest {
     @Test
     public void givenMalformedJson_whenCallsCreateCastMember_shouldReturnBadRequestApiError() throws Exception {
         final var aRequest = post("/cast_members")
+                .with(ApiTest.castMembers())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{invalid-json");
 
@@ -167,6 +169,7 @@ public class CastMemberAPITest {
                 .thenReturn(CastMemberOutput.from(aMember));
 
         final var aRequest = get("/cast_members/{id}", expectedId)
+                .with(ApiTest.castMembers())
                 .accept(MediaType.APPLICATION_JSON);
 
         this.mvc.perform(aRequest)
@@ -190,6 +193,7 @@ public class CastMemberAPITest {
                 .thenThrow(NotFoundException.with(CastMember.class, expectedId));
 
         final var aRequest = get("/cast_members/{id}", expectedId.getValue())
+                .with(ApiTest.castMembers())
                 .accept(MediaType.APPLICATION_JSON);
 
         this.mvc.perform(aRequest)
@@ -212,6 +216,7 @@ public class CastMemberAPITest {
                 .thenReturn(UpdateCastMemberOutput.from(expectedId));
 
         final var aRequest = put("/cast_members/{id}", expectedId.getValue())
+                .with(ApiTest.castMembers())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(aCommand));
 
@@ -237,6 +242,7 @@ public class CastMemberAPITest {
                 .thenThrow(new NotificationException("Failed to update", Notification.create(new Error(expectedErrorMessage))));
 
         final var aRequest = put("/cast_members/{id}", expectedId.getValue())
+                .with(ApiTest.castMembers())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(mapper.writeValueAsString(aCommand));
 
@@ -257,6 +263,7 @@ public class CastMemberAPITest {
                 """;
 
         final var aRequest = put("/cast_members/{id}", "123")
+                .with(ApiTest.castMembers())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(payload);
 
@@ -273,7 +280,8 @@ public class CastMemberAPITest {
 
         doNothing().when(deleteCastMemberUseCase).execute(any());
 
-        final var aRequest = delete("/cast_members/{id}", expectedId);
+        final var aRequest = delete("/cast_members/{id}", expectedId)
+                .with(ApiTest.castMembers());
 
         this.mvc.perform(aRequest)
                 .andExpect(status().isNoContent());
@@ -296,6 +304,7 @@ public class CastMemberAPITest {
                 .thenReturn(new Pagination<>(expectedPage, expectedPerPage, 1, expectedItems));
 
         final var aRequest = get("/cast_members")
+                .with(ApiTest.castMembers())
                 .queryParam("page", String.valueOf(expectedPage))
                 .queryParam("perPage", String.valueOf(expectedPerPage))
                 .queryParam("search", expectedTerms)

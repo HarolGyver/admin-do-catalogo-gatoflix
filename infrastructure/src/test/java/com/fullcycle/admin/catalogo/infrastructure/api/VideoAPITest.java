@@ -1,8 +1,7 @@
 package com.fullcycle.admin.catalogo.infrastructure.api;
 
+import com.fullcycle.admin.catalogo.ApiTest;
 import com.fullcycle.admin.catalogo.ControllerTest;
-import com.fullcycle.admin.catalogo.infrastructure.configuration.SecurityConfig;
-import org.springframework.security.test.context.support.WithMockUser;
 import com.fullcycle.admin.catalogo.application.video.create.CreateVideoCommand;
 import com.fullcycle.admin.catalogo.application.video.create.CreateVideoOutput;
 import com.fullcycle.admin.catalogo.application.video.create.CreateVideoUseCase;
@@ -72,7 +71,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ControllerTest(controllers = VideoAPI.class)
-@WithMockUser(roles = SecurityConfig.ROLE_VIDEOS)
 public class VideoAPITest {
 
         @Autowired
@@ -141,6 +139,7 @@ public class VideoAPITest {
 
                 // when
                 final var aRequest = multipart("/videos")
+                                .with(ApiTest.videos())
                                 .file(expectedVideo)
                                 .file(expectedTrailer)
                                 .file(expectedBanner)
@@ -200,6 +199,7 @@ public class VideoAPITest {
 
                 // when
                 final var aRequest = multipart("/videos")
+                                .with(ApiTest.videos())
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.MULTIPART_FORM_DATA);
 
@@ -248,6 +248,7 @@ public class VideoAPITest {
                 // when
 
                 final var aRequest = post("/videos")
+                                .with(ApiTest.videos())
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(mapper.writeValueAsString(aCmd));
@@ -286,6 +287,7 @@ public class VideoAPITest {
         public void givenAnEmptyBody_whenCallsCreatePartial_shouldReturnError() throws Exception {
                 // when
                 final var aRequest = post("/videos")
+                                .with(ApiTest.videos())
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON);
 
@@ -305,6 +307,7 @@ public class VideoAPITest {
 
                 // when
                 final var aRequest = post("/videos")
+                                .with(ApiTest.videos())
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
@@ -369,6 +372,7 @@ public class VideoAPITest {
 
                 // when
                 final var aRequest = get("/videos/{id}", expectedId)
+                                .with(ApiTest.videos())
                                 .accept(MediaType.APPLICATION_JSON);
 
                 final var response = this.mvc.perform(aRequest);
@@ -428,6 +432,7 @@ public class VideoAPITest {
 
                 // when
                 final var aRequest = get("/videos/{id}", expectedId.getValue())
+                                .with(ApiTest.videos())
                                 .accept(MediaType.APPLICATION_JSON);
 
                 final var response = this.mvc.perform(aRequest);
@@ -475,6 +480,7 @@ public class VideoAPITest {
                 // when
 
                 final var aRequest = put("/videos/{id}", expectedId.getValue())
+                                .with(ApiTest.videos())
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(mapper.writeValueAsString(aCmd));
@@ -549,6 +555,7 @@ public class VideoAPITest {
                 // when
 
                 final var aRequest = put("/videos/{id}", expectedId.getValue())
+                                .with(ApiTest.videos())
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content(mapper.writeValueAsString(aCmd));
@@ -573,7 +580,8 @@ public class VideoAPITest {
                 doNothing().when(deleteVideoUseCase).execute(any());
 
                 // when
-                final var aRequest = delete("/videos/{id}", expectedId.getValue());
+                final var aRequest = delete("/videos/{id}", expectedId.getValue())
+                                .with(ApiTest.videos());
 
                 final var response = this.mvc.perform(aRequest);
 
@@ -608,6 +616,7 @@ public class VideoAPITest {
 
                 // when
                 final var aRequest = get("/videos")
+                                .with(ApiTest.videos())
                                 .queryParam("page", String.valueOf(expectedPage))
                                 .queryParam("perPage", String.valueOf(expectedPerPage))
                                 .queryParam("sort", expectedSort)
@@ -669,6 +678,7 @@ public class VideoAPITest {
 
                 // when
                 final var aRequest = get("/videos")
+                                .with(ApiTest.videos())
                                 .accept(MediaType.APPLICATION_JSON);
 
                 final var response = this.mvc.perform(aRequest);
@@ -714,7 +724,8 @@ public class VideoAPITest {
                 when(getMediaUseCase.execute(any())).thenReturn(expectedMedia);
 
                 // when
-                final var aRequest = get("/videos/{id}/medias/{type}", expectedId.getValue(), expectedMediaType.name());
+                final var aRequest = get("/videos/{id}/medias/{type}", expectedId.getValue(), expectedMediaType.name())
+                                .with(ApiTest.videos());
 
                 final var response = this.mvc.perform(aRequest);
 
@@ -751,7 +762,8 @@ public class VideoAPITest {
                 when(getMediaUseCase.execute(any())).thenReturn(expectedMedia);
 
                 // when
-                final var aRequest = get("/videos/{id}/medias/{type}", expectedId.getValue(), expectedMediaType.name());
+                final var aRequest = get("/videos/{id}/medias/{type}", expectedId.getValue(), expectedMediaType.name())
+                                .with(ApiTest.videos());
 
                 final var response = this.mvc.perform(aRequest);
 
@@ -780,6 +792,7 @@ public class VideoAPITest {
 
                 // when
                 final var aRequest = multipart("/videos/{id}/medias/{type}", expectedId.getValue(), expectedType.name())
+                                .with(ApiTest.videos())
                                 .file(expectedVideo)
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.MULTIPART_FORM_DATA);
@@ -819,6 +832,7 @@ public class VideoAPITest {
 
                 // when
                 final var aRequest = multipart("/videos/{id}/medias/INVALID", expectedId.getValue())
+                                .with(ApiTest.videos())
                                 .file(expectedVideo)
                                 .accept(MediaType.APPLICATION_JSON)
                                 .contentType(MediaType.MULTIPART_FORM_DATA);

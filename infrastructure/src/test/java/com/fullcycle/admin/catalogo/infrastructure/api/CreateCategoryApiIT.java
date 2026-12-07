@@ -1,15 +1,14 @@
 package com.fullcycle.admin.catalogo.infrastructure.api;
 
+import com.fullcycle.admin.catalogo.ApiTest;
 import com.fullcycle.admin.catalogo.IntegrationTest;
 import com.fullcycle.admin.catalogo.infrastructure.category.models.CreateCategoryRequest;
 import com.fullcycle.admin.catalogo.infrastructure.category.persistence.CategoryRepository;
-import com.fullcycle.admin.catalogo.infrastructure.configuration.SecurityConfig;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
@@ -25,7 +24,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @IntegrationTest
 @AutoConfigureMockMvc
-@WithMockUser(roles = SecurityConfig.ROLE_CATEGORIES)
 public class CreateCategoryApiIT {
 
     @Autowired
@@ -48,6 +46,7 @@ public class CreateCategoryApiIT {
         final var aRequest = new CreateCategoryRequest(expectedName, expectedDescription, expectedIsActive);
 
         final var result = this.mvc.perform(post("/categories")
+                        .with(ApiTest.categories())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(this.mapper.writeValueAsString(aRequest)))
                 .andDo(print())
@@ -84,6 +83,7 @@ public class CreateCategoryApiIT {
         final var aRequest = new CreateCategoryRequest(expectedName, expectedDescription, expectedIsActive);
 
         final var result = this.mvc.perform(post("/categories")
+                        .with(ApiTest.categories())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(this.mapper.writeValueAsString(aRequest)))
                 .andDo(print())
@@ -117,6 +117,7 @@ public class CreateCategoryApiIT {
         final var aRequest = new CreateCategoryRequest(expectedName, expectedDescription, null);
 
         final var result = this.mvc.perform(post("/categories")
+                        .with(ApiTest.categories())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(this.mapper.writeValueAsString(aRequest)))
                 .andDo(print())
@@ -139,6 +140,7 @@ public class CreateCategoryApiIT {
         final var aRequest = new CreateCategoryRequest(null, "A categoria mais assistida", true);
 
         this.mvc.perform(post("/categories")
+                        .with(ApiTest.categories())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(this.mapper.writeValueAsString(aRequest)))
                 .andDo(print())
@@ -156,6 +158,7 @@ public class CreateCategoryApiIT {
         final var aRequest = new CreateCategoryRequest("   ", "A categoria mais assistida", true);
 
         this.mvc.perform(post("/categories")
+                        .with(ApiTest.categories())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(this.mapper.writeValueAsString(aRequest)))
                 .andDo(print())
@@ -172,6 +175,7 @@ public class CreateCategoryApiIT {
         final var aRequest = new CreateCategoryRequest("Fi ", "A categoria mais assistida", true);
 
         this.mvc.perform(post("/categories")
+                        .with(ApiTest.categories())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(this.mapper.writeValueAsString(aRequest)))
                 .andDo(print())
@@ -189,6 +193,7 @@ public class CreateCategoryApiIT {
         final var aRequest = new CreateCategoryRequest(expectedName, "A categoria mais assistida", true);
 
         this.mvc.perform(post("/categories")
+                        .with(ApiTest.categories())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(this.mapper.writeValueAsString(aRequest)))
                 .andDo(print())
