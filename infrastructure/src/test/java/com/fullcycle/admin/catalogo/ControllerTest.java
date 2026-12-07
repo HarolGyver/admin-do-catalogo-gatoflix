@@ -1,8 +1,10 @@
 package com.fullcycle.admin.catalogo;
 
+import com.fullcycle.admin.catalogo.infrastructure.configuration.SecurityConfig;
 import com.fullcycle.admin.catalogo.infrastructure.configuration.WebServerConfig;
 import org.junit.jupiter.api.Tag;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.annotation.AliasFor;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
@@ -19,6 +21,7 @@ import java.lang.annotation.Target;
 @ActiveProfiles("test")
 @WebMvcTest
 @ContextConfiguration(classes = WebServerConfig.class)
+@Import(SecurityConfig.class)
 @Tag("integrationTest")
 public @interface ControllerTest {
 

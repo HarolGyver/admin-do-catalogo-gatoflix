@@ -1,6 +1,8 @@
 package com.fullcycle.admin.catalogo.infrastructure.api;
 
 import com.fullcycle.admin.catalogo.ControllerTest;
+import com.fullcycle.admin.catalogo.infrastructure.configuration.SecurityConfig;
+import org.springframework.security.test.context.support.WithMockUser;
 import com.fullcycle.admin.catalogo.application.video.create.CreateVideoCommand;
 import com.fullcycle.admin.catalogo.application.video.create.CreateVideoOutput;
 import com.fullcycle.admin.catalogo.application.video.create.CreateVideoUseCase;
@@ -70,6 +72,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ControllerTest(controllers = VideoAPI.class)
+@WithMockUser(roles = SecurityConfig.ROLE_VIDEOS)
 public class VideoAPITest {
 
         @Autowired

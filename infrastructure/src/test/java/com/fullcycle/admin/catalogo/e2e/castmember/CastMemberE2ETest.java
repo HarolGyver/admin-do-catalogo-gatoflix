@@ -1,5 +1,6 @@
 package com.fullcycle.admin.catalogo.e2e.castmember;
 
+import com.fullcycle.admin.catalogo.ApiTest;
 import com.fullcycle.admin.catalogo.E2ETest;
 import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberId;
@@ -89,6 +90,7 @@ public class CastMemberE2ETest implements MockDsl {
                 .andExpect(jsonPath("$.errors[0].message", equalTo("'name' should not be null")));
 
         this.mvc.perform(post("/cast_members")
+                        .with(ApiTest.admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {

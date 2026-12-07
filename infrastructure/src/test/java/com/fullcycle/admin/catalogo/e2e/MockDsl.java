@@ -1,5 +1,6 @@
 package com.fullcycle.admin.catalogo.e2e;
 
+import com.fullcycle.admin.catalogo.ApiTest;
 import com.fullcycle.admin.catalogo.domain.Identifier;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberId;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberType;
@@ -190,6 +191,7 @@ public interface MockDsl {
 
     private String given(final String url, final Object body) throws Exception {
         final var aRequest = post(url)
+                .with(ApiTest.admin())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(this.mapper().writeValueAsString(body));
 
@@ -205,6 +207,7 @@ public interface MockDsl {
 
     private ResultActions givenResult(final String url, final Object body) throws Exception {
         final var aRequest = post(url)
+                .with(ApiTest.admin())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(this.mapper().writeValueAsString(body));
 
@@ -220,6 +223,7 @@ public interface MockDsl {
             final String direction
     ) throws Exception {
         final var aRequest = get(url)
+                .with(ApiTest.admin())
                 .queryParam("page", String.valueOf(page))
                 .queryParam("perPage", String.valueOf(perPage))
                 .queryParam("search", search)
@@ -243,6 +247,7 @@ public interface MockDsl {
 
     private ResultActions retrieveResult(final String url, final Identifier anId) throws Exception {
         final var aRequest = get(url + anId.getValue())
+                .with(ApiTest.admin())
                 .accept(MediaType.APPLICATION_JSON)
                 .contentType(MediaType.APPLICATION_JSON);
 
@@ -251,6 +256,7 @@ public interface MockDsl {
 
     private ResultActions delete(final String url, final Identifier anId) throws Exception {
         final var aRequest = MockMvcRequestBuilders.delete(url + anId.getValue())
+                .with(ApiTest.admin())
                 .contentType(MediaType.APPLICATION_JSON);
 
         return this.mvc().perform(aRequest);
@@ -258,6 +264,7 @@ public interface MockDsl {
 
     private ResultActions update(final String url, final Identifier anId, final Object aRequestBody) throws Exception {
         final var aRequest = put(url + anId.getValue())
+                .with(ApiTest.admin())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(this.mapper().writeValueAsString(aRequestBody));
 

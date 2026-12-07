@@ -1,5 +1,6 @@
 package com.fullcycle.admin.catalogo.e2e.video;
 
+import com.fullcycle.admin.catalogo.ApiTest;
 import com.fullcycle.admin.catalogo.E2ETest;
 import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.domain.castmember.CastMemberType;
@@ -107,6 +108,7 @@ public class VideoE2ETest implements MockDsl {
         );
 
         final var location = this.mvc.perform(post("/videos")
+                        .with(ApiTest.admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(createRequest)))
                 .andExpect(status().isCreated())
@@ -117,7 +119,7 @@ public class VideoE2ETest implements MockDsl {
         Assertions.assertNotNull(location);
         final var videoId = location.replace("/videos/", "");
 
-        this.mvc.perform(get("/videos/{id}", videoId).accept(MediaType.APPLICATION_JSON))
+        this.mvc.perform(get("/videos/{id}", videoId).with(ApiTest.admin()).accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", equalTo(videoId)))
                 .andExpect(jsonPath("$.title", equalTo("System Design Interviews")))
@@ -129,12 +131,12 @@ public class VideoE2ETest implements MockDsl {
         final var mediaBytes = "FAKE-MP4-CONTENT".getBytes();
         final var file = new MockMultipartFile("media_file", "video.mp4", "video/mp4", mediaBytes);
 
-        this.mvc.perform(multipart("/videos/{id}/medias/{type}", videoId, "VIDEO").file(file))
+        this.mvc.perform(multipart("/videos/{id}/medias/{type}", videoId, "VIDEO").file(file).with(ApiTest.admin()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.video_id", equalTo(videoId)))
                 .andExpect(jsonPath("$.media_type", equalTo("VIDEO")));
 
-        this.mvc.perform(get("/videos/{id}/medias/{type}", videoId, "VIDEO"))
+        this.mvc.perform(get("/videos/{id}/medias/{type}", videoId, "VIDEO").with(ApiTest.admin()))
                 .andExpect(status().isOk())
                 .andExpect(content().bytes(mediaBytes));
 
@@ -152,12 +154,14 @@ public class VideoE2ETest implements MockDsl {
         );
 
         this.mvc.perform(put("/videos/{id}", videoId)
+                        .with(ApiTest.admin())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id", equalTo(videoId)));
 
         this.mvc.perform(get("/videos")
+                        .with(ApiTest.admin())
                         .queryParam("search", "Updated")
                         .queryParam("categories_ids", categoryId.getValue())
                         .accept(MediaType.APPLICATION_JSON))
@@ -165,7 +169,7 @@ public class VideoE2ETest implements MockDsl {
                 .andExpect(jsonPath("$.total", equalTo(1)))
                 .andExpect(jsonPath("$.items[0].title", equalTo("System Design Updated")));
 
-        this.mvc.perform(delete("/videos/{id}", videoId))
+        this.mvc.perform(delete("/videos/{id}", videoId).with(ApiTest.admin()))
                 .andExpect(status().isNoContent());
 
         Assertions.assertEquals(0, videoRepository.count());

@@ -1,6 +1,8 @@
 package com.fullcycle.admin.catalogo.infrastructure.api;
 
 import com.fullcycle.admin.catalogo.ControllerTest;
+import com.fullcycle.admin.catalogo.infrastructure.configuration.SecurityConfig;
+import org.springframework.security.test.context.support.WithMockUser;
 import com.fullcycle.admin.catalogo.domain.Fixture;
 import com.fullcycle.admin.catalogo.application.castmember.create.CreateCastMemberOutput;
 import com.fullcycle.admin.catalogo.application.castmember.create.CreateCastMemberUseCase;
@@ -49,6 +51,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @ControllerTest(controllers = CastMemberAPI.class)
+@WithMockUser(roles = SecurityConfig.ROLE_CAST_MEMBERS)
 public class CastMemberAPITest {
 
     @Autowired

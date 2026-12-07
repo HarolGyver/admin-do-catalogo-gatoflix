@@ -40,6 +40,8 @@ dependencies {
     implementation libs.spring.boot.starter.data.jpa
     implementation libs.spring.boot.starter.flyway
     implementation libs.spring.boot.starter.rabbitmq
+    implementation libs.spring.boot.starter.security
+    implementation libs.spring.boot.starter.oauth2.resource.server
     implementation libs.spring.boot.starter.actuator
     implementation libs.spring.boot.h2console
     implementation libs.google.cloud.storage
@@ -54,6 +56,7 @@ dependencies {
     testImplementation libs.spring.boot.starter.data.jpa.test
     testImplementation libs.spring.boot.starter.flyway.test
     testImplementation libs.spring.boot.starter.rabbitmq.test
+    testImplementation libs.spring.boot.starter.security.test
     testImplementation libs.spring.boot.testcontainers
     testImplementation libs.testcontainers.junit.jupiter
     testImplementation libs.testcontainers.mysql
