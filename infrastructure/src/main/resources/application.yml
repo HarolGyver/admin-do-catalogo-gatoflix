@@ -119,3 +119,18 @@ management:
       probes:
         enabled: true
       show-details: when-authorized
+
+logging:
+  logback:
+    rollingpolicy:
+      max-file-size: ${LOGGING_MAX_FILE_SIZE:50MB}
+      max-history: ${LOGGING_MAX_HISTORY:7}
+      total-size-cap: ${LOGGING_TOTAL_SIZE_CAP:500MB}
+  structured:
+    format:
+      file: ${LOGGING_FILE_FORMAT:ecs}
+    ecs:
+      service:
+        name: ${spring.application.name}
+        version: ${APP_VERSION:1.0.0}
+        environment: ${SPRING_PROFILES_ACTIVE:development}

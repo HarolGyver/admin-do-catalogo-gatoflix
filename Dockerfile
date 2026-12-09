@@ -23,7 +23,10 @@ FROM eclipse-temurin:27-jre AS runtime
 
 WORKDIR /app
 
-RUN groupadd --system appgroup && useradd --system --gid appgroup appuser
+RUN groupadd --system appgroup && useradd --system --gid appgroup appuser \
+    && mkdir -p /var/log/gatoflix \
+    && chown -R appuser:appgroup /var/log/gatoflix \
+    && chmod 755 /var/log/gatoflix
 
 COPY --from=builder --chown=appuser:appgroup /workspace/build/libs/application.jar /app/application.jar
 

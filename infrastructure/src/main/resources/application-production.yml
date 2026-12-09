@@ -70,3 +70,7 @@ management:
 logging:
   level:
     root: INFO
+  structured:
+    format:
+      console: ecs
+      file: ecs
