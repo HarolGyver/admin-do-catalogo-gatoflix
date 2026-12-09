@@ -24,7 +24,7 @@ public interface VideoRepository extends JpaRepository<VideoJpaEntity, String> {
                 left join v.categories categories
                 left join v.genres genres
             where
-                (:terms is null or UPPER(v.title) like :terms)
+                (:terms is null or UPPER(v.title) like :terms escape '\\')
             and
                 (:castMembers is null or members.id.castMemberId in :castMembers)
             and

@@ -28,7 +28,9 @@ import com.fullcycle.admin.catalogo.infrastructure.video.models.UpdateVideoReque
 import com.fullcycle.admin.catalogo.infrastructure.video.models.VideoListResponse;
 import com.fullcycle.admin.catalogo.infrastructure.video.models.VideoResponse;
 import com.fullcycle.admin.catalogo.infrastructure.video.presenters.VideoApiPresenter;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,6 +44,14 @@ import java.util.stream.Collectors;
 
 @RestController
 public class VideoController implements VideoAPI {
+
+    private static final Set<String> SAFE_INLINE_IMAGE_TYPES = Set.of(
+            "image/jpeg",
+            "image/jpg",
+            "image/png",
+            "image/webp",
+            "image/gif"
+    );
 
     private final CreateVideoUseCase createVideoUseCase;
     private final GetVideoByIdUseCase getVideoByIdUseCase;
@@ -187,14 +197,43 @@ public class VideoController implements VideoAPI {
     @Override
     public ResponseEntity<byte[]> getMediaByType(final String id, final String type) {
         final var aMedia = this.getMediaUseCase.execute(GetMediaCommand.with(id, type));
-        final var dispositionType = aMedia.contentType() != null && aMedia.contentType().startsWith("image/")
-                ? "inline"
-                : "attachment";
+        final var mediaType = resolveMediaType(aMedia.contentType());
+        final var normalizedMime = "%s/%s".formatted(mediaType.getType(), mediaType.getSubtype()).toLowerCase();
+        final var isSafeInlineImage = SAFE_INLINE_IMAGE_TYPES.contains(normalizedMime);
+        final var safeFilename = sanitizeFilename(aMedia.name());
+        final var disposition = (isSafeInlineImage ? ContentDisposition.inline() : ContentDisposition.attachment())
+                .filename(safeFilename)
+                .build();
+
         return ResponseEntity.ok()
-                .contentType(MediaType.valueOf(aMedia.contentType()))
+                .contentType(mediaType)
                 .contentLength(aMedia.content().length)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "%s; filename=%s".formatted(dispositionType, aMedia.name()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .header("Content-Security-Policy", "default-src 'none'; sandbox")
+                .header("X-Content-Type-Options", "nosniff")
                 .body(aMedia.content());
+    }
+
+    private static MediaType resolveMediaType(final String contentType) {
+        if (contentType == null || contentType.isBlank()) {
+            return MediaType.APPLICATION_OCTET_STREAM;
+        }
+        try {
+            return MediaType.valueOf(contentType);
+        } catch (final InvalidMediaTypeException ex) {
+            return MediaType.APPLICATION_OCTET_STREAM;
+        }
+    }
+
+    private static String sanitizeFilename(final String name) {
+        if (name == null || name.isBlank()) {
+            return "file";
+        }
+        final var baseName = name.replace('\\', '/');
+        final var lastSlash = baseName.lastIndexOf('/');
+        final var leaf = lastSlash >= 0 ? baseName.substring(lastSlash + 1) : baseName;
+        final var cleaned = leaf.replaceAll("[\\r\\n\\t\\p{Cntrl}\";]", "_").trim();
+        return cleaned.isEmpty() ? "file" : cleaned;
     }
 
     @Override

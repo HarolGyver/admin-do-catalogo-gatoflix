@@ -43,14 +43,13 @@ dependencies {
     implementation libs.spring.boot.starter.security
     implementation libs.spring.boot.starter.oauth2.resource.server
     implementation libs.spring.boot.starter.actuator
-    implementation libs.spring.boot.h2console
     implementation libs.google.cloud.storage
 
     runtimeOnly libs.mysql.connector.j
-    runtimeOnly libs.h2
     runtimeOnly libs.flyway.mysql
 
     testImplementation testFixtures(project(':domain'))
+    testRuntimeOnly libs.h2
     testImplementation libs.spring.boot.starter.test
     testImplementation libs.spring.boot.starter.webmvc.test
     testImplementation libs.spring.boot.starter.data.jpa.test

@@ -41,7 +41,12 @@ public class VideoEncodedListener {
 
         switch (aResult) {
             case VideoEncoderCompleted dto -> {
-                LOG.info("[message:video.listener.income] [status:completed] [payload:{}]", message);
+                if (dto.video() == null) {
+                    LOG.warn("[message:video.listener.income] [status:invalid] [videoId:{}] missing video metadata", dto.id());
+                    return;
+                }
+                LOG.info("[message:video.listener.income] [status:completed] [videoId:{}] [resourceId:{}]",
+                        dto.id(), dto.video().resourceId());
                 final var aCmd = UpdateMediaStatusCommand.with(
                         MediaStatus.COMPLETED,
                         dto.id(),
@@ -52,7 +57,7 @@ public class VideoEncodedListener {
                 this.updateMediaStatusUseCase.execute(aCmd);
             }
             case VideoEncoderError err ->
-                    LOG.error("[message:video.listener.income] [status:error] [payload:{}]", message);
+                    LOG.error("[message:video.listener.income] [status:error] [error:{}]", err.error());
         }
     }
 }

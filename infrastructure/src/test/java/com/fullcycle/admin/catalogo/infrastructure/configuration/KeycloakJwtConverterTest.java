@@ -17,14 +17,14 @@ class KeycloakJwtConverterTest extends UnitTest {
     private final SecurityConfig.KeycloakJwtConverter converter = new SecurityConfig.KeycloakJwtConverter();
 
     @Test
-    void givenJwtWithRealmAndResourceRoles_whenConvert_shouldExtractAllNormalizedAuthorities() {
+    void givenJwtWithRealmAndResourceRoles_whenConvert_shouldExtractOnlyRealmAndOwnClientRoles() {
         final var jwt = Jwt.withTokenValue("mock-token")
                 .header("alg", "RS256")
                 .subject("user-123")
                 .claim("preferred_username", "haroldo")
-                .claim("realm_access", Map.of("roles", List.of("catalogo_admin", "catalogo_categories")))
+                .claim("realm_access", Map.of("roles", List.of("catalogo_categories")))
                 .claim("resource_access", Map.of(
-                        "gatoflix-admin", Map.of("roles", List.of("catalogo_videos")),
+                        "gatoflix-admin-api", Map.of("roles", List.of("catalogo_videos")),
                         "other-client", Map.of("roles", List.of("catalogo_genres", "catalogo_admin"))
                 ))
                 .issuedAt(Instant.now())
@@ -42,9 +42,7 @@ class KeycloakJwtConverterTest extends UnitTest {
 
         Assertions.assertEquals(
                 Set.of(
-                        "ROLE_CATALOGO_ADMIN",
                         "ROLE_CATALOGO_CATEGORIES",
-                        "ROLE_CATALOGO_GENRES",
                         "ROLE_CATALOGO_VIDEOS"
                 ),
                 authorities

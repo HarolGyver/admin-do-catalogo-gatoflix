@@ -163,6 +163,21 @@ class DefaultMediaResourceGatewayTest {
         );
     }
 
+    @Test
+    public void givenPrefixOfExistingVideoId_whenCallsClearResources_shouldNotDeleteOtherVideos() {
+        // given
+        final var existingVideo = VideoId.from("abcdef123456");
+        final var existingKey = "videoId-%s/%s".formatted(existingVideo.getValue(), VideoMediaType.VIDEO.name().toLowerCase());
+        storageService().store(existingKey, resource(VideoMediaType.VIDEO));
+
+        // when
+        this.mediaResourceGateway.clearResources(VideoId.from("a"));
+
+        // then
+        Assertions.assertEquals(1, storageService().storage().size());
+        Assertions.assertTrue(storageService().storage().containsKey(existingKey));
+    }
+
     private InMemoryStorageService storageService() {
         return (InMemoryStorageService) storageService;
     }

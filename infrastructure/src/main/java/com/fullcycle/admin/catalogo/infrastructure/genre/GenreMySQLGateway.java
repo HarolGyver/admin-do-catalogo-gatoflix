@@ -73,7 +73,7 @@ public class GenreMySQLGateway implements GenreGateway {
         final var sortDirection = resolveDirection(aQuery.direction());
         final var page = PageRequest.of(
                 Math.max(aQuery.page(), 0),
-                Math.max(aQuery.perPage(), 1),
+                Math.min(Math.max(aQuery.perPage(), 1), 100),
                 Sort.by(sortDirection, sortField)
         );
 

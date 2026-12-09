@@ -267,4 +267,25 @@ public class UpdateMediaStatusUseCaseTest extends UseCaseTest {
                 // then
                 verify(videoGateway, times(0)).update(any());
         }
+
+        @Test
+        public void givenCommandWithTraversalFolder_whenStatusCompleted_shouldThrowIllegalArgumentException() {
+                // given
+                final var expectedMedia = Fixture.Videos.audioVideo(VideoMediaType.VIDEO);
+                final var aVideo = Fixture.Videos.systemDesign().updateVideoMedia(expectedMedia);
+
+                when(videoGateway.findById(any()))
+                                .thenReturn(Optional.of(aVideo));
+
+                final var aCmd = UpdateMediaStatusCommand.with(
+                                MediaStatus.COMPLETED,
+                                aVideo.getId().getValue(),
+                                expectedMedia.id(),
+                                "../../other-bucket",
+                                "evil.m3u8");
+
+                // when / then
+                Assertions.assertThrows(IllegalArgumentException.class, () -> this.useCase.execute(aCmd));
+                verify(videoGateway, times(0)).update(any());
+        }
 }

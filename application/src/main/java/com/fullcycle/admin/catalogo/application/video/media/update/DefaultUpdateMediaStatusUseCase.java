@@ -28,13 +28,31 @@ public class DefaultUpdateMediaStatusUseCase extends UpdateMediaStatusUseCase {
         final var aVideo = this.videoGateway.findById(anId)
                 .orElseThrow(() -> NotFoundException.with(Video.class, anId));
 
-        final var encodedPath = "%s/%s".formatted(folder, filename);
+        final var encodedPath = aCmd.status() == MediaStatus.COMPLETED
+                ? buildSafeEncodedPath(folder, filename)
+                : "";
 
         if (matches(aResourceId, aVideo.getVideo().orElse(null))) {
             updateVideo(VideoMediaType.VIDEO, aCmd.status(), aVideo, encodedPath);
         } else if (matches(aResourceId, aVideo.getTrailer().orElse(null))) {
             updateVideo(VideoMediaType.TRAILER, aCmd.status(), aVideo, encodedPath);
         }
+    }
+
+    private static String buildSafeEncodedPath(final String folder, final String filename) {
+        if (isUnsafePathSegment(folder) || isUnsafePathSegment(filename)) {
+            throw new IllegalArgumentException("Invalid encoded media path");
+        }
+        return "%s/%s".formatted(folder, filename);
+    }
+
+    private static boolean isUnsafePathSegment(final String value) {
+        return value == null
+                || value.isBlank()
+                || value.startsWith("/")
+                || value.contains("..")
+                || value.contains("\\")
+                || value.contains("://");
     }
 
     private void updateVideo(

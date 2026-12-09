@@ -735,7 +735,9 @@ public class VideoAPITest {
                                 .andExpect(header().string(CONTENT_LENGTH,
                                                 String.valueOf(expectedMedia.content().length)))
                                 .andExpect(header().string(CONTENT_DISPOSITION,
-                                                "attachment; filename=%s".formatted(expectedMedia.name())))
+                                                "attachment; filename=\"%s\"".formatted(expectedMedia.name())))
+                                .andExpect(header().string("Content-Security-Policy", "default-src 'none'; sandbox"))
+                                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                                 .andExpect(content().bytes(expectedMedia.content()));
 
                 final var captor = ArgumentCaptor.forClass(GetMediaCommand.class);
@@ -773,8 +775,40 @@ public class VideoAPITest {
                                 .andExpect(header().string(CONTENT_LENGTH,
                                                 String.valueOf(expectedMedia.content().length)))
                                 .andExpect(header().string(CONTENT_DISPOSITION,
-                                                "inline; filename=%s".formatted(expectedMedia.name())))
+                                                "inline; filename=\"%s\"".formatted(expectedMedia.name())))
+                                .andExpect(header().string("Content-Security-Policy", "default-src 'none'; sandbox"))
+                                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                                 .andExpect(content().bytes(expectedMedia.content()));
+        }
+
+        @Test
+        public void givenSvgImageTypeAndMaliciousFilename_whenCallsGetMediaById_shouldForceAttachmentAndSanitizeFilename() throws Exception {
+                // given
+                final var expectedId = VideoId.unique();
+                final var expectedMediaType = VideoMediaType.BANNER;
+                final var expectedContent = "<svg xmlns=\"http://www.w3.org/2000/svg\"></svg>".getBytes();
+
+                final var expectedMedia = new MediaOutput(
+                                expectedContent,
+                                "image/svg+xml",
+                                "../evil\";filename=\"xss.svg");
+
+                when(getMediaUseCase.execute(any())).thenReturn(expectedMedia);
+
+                // when
+                final var aRequest = get("/videos/{id}/medias/{type}", expectedId.getValue(), expectedMediaType.name())
+                                .with(ApiTest.videos());
+
+                final var response = this.mvc.perform(aRequest);
+
+                // then
+                response.andExpect(status().isOk())
+                                .andExpect(header().string(CONTENT_TYPE, "image/svg+xml"))
+                                .andExpect(header().string(CONTENT_DISPOSITION,
+                                                "attachment; filename=\"evil__filename=_xss.svg\""))
+                                .andExpect(header().string("Content-Security-Policy", "default-src 'none'; sandbox"))
+                                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                                .andExpect(content().bytes(expectedContent));
         }
 
         @Test

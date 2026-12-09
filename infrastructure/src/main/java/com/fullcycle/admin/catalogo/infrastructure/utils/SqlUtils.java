@@ -16,6 +16,10 @@ public final class SqlUtils {
         if (term == null) {
             return null;
         }
-        return "%" + term + "%";
+        final var escaped = term
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
+        return "%" + escaped + "%";
     }
 }

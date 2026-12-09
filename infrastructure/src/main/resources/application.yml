@@ -62,8 +62,8 @@ spring:
           max-interval: ${AMQP_RETRY_MAX_INTERVAL:10s}
   servlet:
     multipart:
-      max-file-size: 10GB
-      max-request-size: 100GB
+      max-file-size: ${MULTIPART_MAX_FILE_SIZE:50MB}
+      max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:100MB}
   security:
     oauth2:
       resourceserver:

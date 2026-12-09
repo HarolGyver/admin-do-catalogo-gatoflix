@@ -72,7 +72,7 @@ public class CategoryMySQLGateway implements CategoryGateway {
         final var sortDirection = resolveDirection(query.direction());
         final var pageRequest = PageRequest.of(
                 Math.max(query.page(), 0),
-                Math.max(query.perPage(), 1),
+                Math.min(Math.max(query.perPage(), 1), 100),
                 Sort.by(sortDirection, sortField));
 
         final var filter = buildTermsFilter(query.terms());

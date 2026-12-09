@@ -28,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -45,11 +44,14 @@ public class SecurityConfig {
     public static final String ROLE_VIDEOS = "CATALOGO_VIDEOS";
 
     private final List<String> allowedOrigins;
+    private final String clientId;
 
     public SecurityConfig(
-            @Value("${cors.allowed-origins:http://localhost:3000}") final List<String> allowedOrigins
+            @Value("${cors.allowed-origins:http://localhost:3000}") final List<String> allowedOrigins,
+            @Value("${spring.security.oauth2.resourceserver.jwt.audiences:gatoflix-admin-api}") final String clientId
     ) {
         this.allowedOrigins = allowedOrigins != null ? allowedOrigins : List.of();
+        this.clientId = clientId != null && !clientId.isBlank() ? clientId : "gatoflix-admin-api";
     }
 
     @Bean
@@ -79,7 +81,7 @@ public class SecurityConfig {
                         .anyRequest().hasRole(ROLE_ADMIN)
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(new KeycloakJwtConverter()))
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(new KeycloakJwtConverter(this.clientId)))
                 )
                 .build();
     }
@@ -103,7 +105,11 @@ public class SecurityConfig {
         private final KeycloakAuthoritiesConverter authoritiesConverter;
 
         KeycloakJwtConverter() {
-            this.authoritiesConverter = new KeycloakAuthoritiesConverter();
+            this("gatoflix-admin-api");
+        }
+
+        KeycloakJwtConverter(final String clientId) {
+            this.authoritiesConverter = new KeycloakAuthoritiesConverter(clientId);
         }
 
         @Override
@@ -130,6 +136,16 @@ public class SecurityConfig {
         private static final String ROLES = "roles";
         private static final String ROLE_PREFIX = "ROLE_";
 
+        private final String clientId;
+
+        KeycloakAuthoritiesConverter() {
+            this("gatoflix-admin-api");
+        }
+
+        KeycloakAuthoritiesConverter(final String clientId) {
+            this.clientId = Objects.requireNonNull(clientId);
+        }
+
         @Override
         public Collection<GrantedAuthority> convert(final Jwt jwt) {
             final var realmRoles = extractRealmRoles(jwt);
@@ -155,20 +171,12 @@ public class SecurityConfig {
 
         @SuppressWarnings("unchecked")
         private Stream<String> extractResourceRoles(final Jwt jwt) {
-            final Function<Map.Entry<String, Object>, Stream<String>> mapResource = resource -> {
-                if (!(resource.getValue() instanceof Map<?, ?> values)) {
-                    return Stream.empty();
-                }
-                final var rolesObj = values.get(ROLES);
-                if (!(rolesObj instanceof Collection<?> roles)) {
-                    return Stream.empty();
-                }
-                return roles.stream().map(String::valueOf);
-            };
-
             return Optional.ofNullable(jwt.getClaimAsMap(RESOURCE_ACCESS))
-                    .map(Map::entrySet)
-                    .map(entries -> entries.stream().flatMap(mapResource))
+                    .map(resources -> resources.get(this.clientId))
+                    .filter(Map.class::isInstance)
+                    .map(clientMap -> ((Map<String, Object>) clientMap).get(ROLES))
+                    .filter(Collection.class::isInstance)
+                    .map(roles -> ((Collection<Object>) roles).stream().map(String::valueOf))
                     .orElseGet(Stream::empty);
         }
     }

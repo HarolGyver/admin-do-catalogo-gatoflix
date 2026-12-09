@@ -28,13 +28,14 @@ RUN groupadd --system appgroup && useradd --system --gid appgroup appuser \
     && chown -R appuser:appgroup /var/log/gatoflix \
     && chmod 755 /var/log/gatoflix
 
-COPY --from=builder --chown=appuser:appgroup /workspace/build/libs/application.jar /app/application.jar
+COPY --from=builder /workspace/build/libs/application.jar /app/application.jar
 
 USER appuser
 
 ENV SERVER_PORT=8080
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=75.0 -Djava.net.preferIPv4Stack=true"
+ENV SPRING_PROFILES_ACTIVE=production
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0 -Djava.net.preferIPv4Stack=true"
 
 EXPOSE 8080
 
-ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/application.jar"]
+ENTRYPOINT ["java", "-jar", "/app/application.jar"]

@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   java-ci:
-    uses: HarolGyver/gatoflix-workflows/.github/workflows/java-gradle-ci.yml@v1
+    uses: HarolGyver/gatoflix-workflows/.github/workflows/java-gradle-ci.yml@59378e420802923abdc9b3affa3a8df1144d7d65 # v1
     with:
       java-version: '27'
       run-e2e: true
@@ -26,7 +26,7 @@ jobs:
 
   docker-ci:
     needs: java-ci
-    uses: HarolGyver/gatoflix-workflows/.github/workflows/docker-build-scan.yml@v1
+    uses: HarolGyver/gatoflix-workflows/.github/workflows/docker-build-scan.yml@59378e420802923abdc9b3affa3a8df1144d7d65 # v1
     with:
       image-name: ${{ github.repository }}
       push: false

@@ -53,7 +53,11 @@ public class DefaultMediaResourceGateway implements MediaResourceGateway {
 
     @Override
     public void clearResources(final VideoId anId) {
-        final var ids = this.storageService.list(folder(anId));
+        final var idValue = Objects.requireNonNull(anId).getValue();
+        if (idValue.isBlank() || idValue.contains("/") || idValue.contains("\\") || idValue.contains("..")) {
+            throw new IllegalArgumentException("Invalid video identifier for storage cleanup");
+        }
+        final var ids = this.storageService.list(folder(anId).concat("/"));
         this.storageService.deleteAll(ids);
     }
 
