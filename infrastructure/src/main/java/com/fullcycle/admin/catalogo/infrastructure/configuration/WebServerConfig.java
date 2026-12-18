@@ -8,7 +8,6 @@ import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springframework.boot.autoconfigure.AutoConfigurationPackage;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-// TODO(security): Enforce rate limiting at the API Gateway / reverse proxy layer in production.
 @OpenAPIDefinition(
         info = @Info(
                 title = "Admin do Catálogo GatoFlix",

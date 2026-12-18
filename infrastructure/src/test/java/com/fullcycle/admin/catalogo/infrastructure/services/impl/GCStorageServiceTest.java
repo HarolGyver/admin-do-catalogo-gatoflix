@@ -21,7 +21,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 public class GCStorageServiceTest extends UnitTest {
 
@@ -98,7 +97,7 @@ public class GCStorageServiceTest extends UnitTest {
         final ArgumentCaptor<List<BlobId>> captor = ArgumentCaptor.forClass(List.class);
         verify(storage).delete(captor.capture());
 
-        final var actualIds = captor.getValue().stream().map(BlobId::getName).toList();
+        final var actualIds = captor.getValue().stream().map(blobId -> blobId.getName()).toList();
         Assertions.assertEquals(expectedIds, actualIds);
     }
 

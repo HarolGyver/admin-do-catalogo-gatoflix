@@ -3,7 +3,6 @@ package com.fullcycle.admin.catalogo.infrastructure.configuration;
 import com.fullcycle.admin.catalogo.domain.UnitTest;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.time.Instant;
@@ -37,7 +36,7 @@ class KeycloakJwtConverterTest extends UnitTest {
         Assertions.assertEquals("haroldo", auth.getName());
 
         final var authorities = auth.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
+                .map(authority -> authority.getAuthority())
                 .collect(Collectors.toSet());
 
         Assertions.assertEquals(

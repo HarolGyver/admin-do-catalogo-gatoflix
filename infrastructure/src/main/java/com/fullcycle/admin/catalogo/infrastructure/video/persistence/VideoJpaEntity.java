@@ -22,7 +22,6 @@ import org.hibernate.type.SqlTypes;
 import java.time.Instant;
 import java.time.Year;
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -175,11 +174,11 @@ public class VideoJpaEntity {
                 getRating(),
                 getCreatedAt(),
                 getUpdatedAt(),
-                Optional.ofNullable(getBanner()).map(ImageMediaJpaEntity::toDomain).orElse(null),
-                Optional.ofNullable(getThumbnail()).map(ImageMediaJpaEntity::toDomain).orElse(null),
-                Optional.ofNullable(getThumbnailHalf()).map(ImageMediaJpaEntity::toDomain).orElse(null),
-                Optional.ofNullable(getTrailer()).map(AudioVideoMediaJpaEntity::toDomain).orElse(null),
-                Optional.ofNullable(getVideo()).map(AudioVideoMediaJpaEntity::toDomain).orElse(null),
+                getBanner() != null ? getBanner().toDomain() : null,
+                getThumbnail() != null ? getThumbnail().toDomain() : null,
+                getThumbnailHalf() != null ? getThumbnailHalf().toDomain() : null,
+                getTrailer() != null ? getTrailer().toDomain() : null,
+                getVideo() != null ? getVideo().toDomain() : null,
                 getCategoriesId(),
                 getGenresId(),
                 getCastMembersId()

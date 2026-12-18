@@ -2,7 +2,6 @@ package com.fullcycle.admin.catalogo.infrastructure.utils;
 
 import org.springframework.data.jpa.domain.Specification;
 
-@SuppressWarnings("null")
 public final class SpecificationUtils {
 
     private SpecificationUtils() {

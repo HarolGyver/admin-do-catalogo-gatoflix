@@ -11,9 +11,6 @@ spring:
     name: admin-do-catalogo-gatoflix
   lifecycle:
     timeout-per-shutdown-phase: 30s
-  h2:
-    console:
-      enabled: false
   flyway:
     baseline-on-migrate: true
   datasource:
