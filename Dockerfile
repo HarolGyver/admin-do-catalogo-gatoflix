@@ -23,7 +23,10 @@ FROM eclipse-temurin:27-jre AS runtime
 
 WORKDIR /app
 
-RUN groupadd --system appgroup && useradd --system --gid appgroup appuser \
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* /usr/bin/pebble \
+    && groupadd --system appgroup && useradd --system --gid appgroup appuser \
     && mkdir -p /var/log/gatoflix \
     && chown -R appuser:appgroup /var/log/gatoflix \
     && chmod 755 /var/log/gatoflix
