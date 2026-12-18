@@ -5,9 +5,6 @@ server:
     include-binding-errors: never
 
 spring:
-  h2:
-    console:
-      enabled: false
   datasource:
     url: ${MYSQL_URL}
     username: ${MYSQL_USERNAME}

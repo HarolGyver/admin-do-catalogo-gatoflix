@@ -47,8 +47,7 @@ public class GCStorageService implements StorageService {
     public List<String> list(final String prefix) {
         final var blobs = this.storage.list(this.bucket, Storage.BlobListOption.prefix(prefix));
         return StreamSupport.stream(blobs.iterateAll().spliterator(), false)
-                .map(BlobInfo::getBlobId)
-                .map(BlobId::getName)
+                .map(blob -> blob.getBlobId().getName())
                 .toList();
     }
 
